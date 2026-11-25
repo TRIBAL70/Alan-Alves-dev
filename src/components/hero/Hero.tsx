@@ -1,6 +1,14 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
-import { ArrowUpRight, Instagram, Linkedin } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Instagram, Linkedin, Pause, Play } from "lucide-react";
+import "./hero-scenes.css";
+
+const scenes = [
+  { id: "sites", label: "Sites" },
+  { id: "systems", label: "Sistemas" },
+  { id: "ai", label: "Automação IA" },
+] as const;
+
 const retrato = "/assets/alan-CUJULnXC.png";
 
 function WhatsIcon({ className }: { className?: string }) {
@@ -11,8 +19,50 @@ function WhatsIcon({ className }: { className?: string }) {
   );
 }
 
-
 export function HeroSection() {
+  const heroRef = useRef<HTMLElement>(null);
+  const [sceneIndex, setSceneIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const hero = heroRef.current;
+    if (!hero) return;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const syncPreference = () => {
+      setReducedMotion(preference.matches);
+      setPlaying(!preference.matches);
+    };
+    syncPreference();
+    preference.addEventListener("change", syncPreference);
+
+    let inViewport = false;
+    const syncVisibility = () => setVisible(inViewport && !document.hidden);
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        inViewport = entry.isIntersecting;
+        syncVisibility();
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(hero);
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      observer.disconnect();
+      preference.removeEventListener("change", syncPreference);
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!playing || reducedMotion || !visible) return;
+    const timer = window.setInterval(() => {
+      setSceneIndex((index) => (index + 1) % scenes.length);
+    }, 5200);
+    return () => window.clearInterval(timer);
+  }, [playing, reducedMotion, visible]);
+
   // Remove o retângulo preto do letreiro preservando as letras azul-cromadas.
   // O elemento de imagem passa a exibir um PNG com transparência real.
   const [transparentLettering, setTransparentLettering] = useState<string | null>(null);
@@ -55,15 +105,39 @@ export function HeroSection() {
       active = false;
     };
   }, []);
-  const href = "https://wa.me/5551999938323?text=Ol%C3%A1%20Alan!%20Vi%20seu%20site%20e%20quero%20criar%20meu%20projeto.";
+  const href =
+    "https://wa.me/5551999938323?text=Ol%C3%A1%20Alan!%20Vi%20seu%20site%20e%20quero%20criar%20meu%20projeto.";
   const socials = [
-    { href: "https://www.instagram.com/alan.alves.1?rpxt=MWJhMmxtZm1uMzIxdw==", Icon: Instagram, label: "Instagram" },
-    { href: "https://www.linkedin.com/in/alan-everton-alves?utm_source=share_via&utm_content=profile&utm_medium=member_android", Icon: Linkedin, label: "LinkedIn" },
+    {
+      href: "https://www.instagram.com/alan.alves.1?rpxt=MWJhMmxtZm1uMzIxdw==",
+      Icon: Instagram,
+      label: "Instagram",
+    },
+    {
+      href: "https://www.linkedin.com/in/alan-everton-alves?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+      Icon: Linkedin,
+      label: "LinkedIn",
+    },
   ];
 
   return (
-    <section id="inicio" className="aan-hero aan-blue-hero aan-reference-hero relative min-h-screen overflow-hidden pt-16 font-aan-sans text-aan-white">
-      {/* Clean navy background; no smoke or lightning, subtle stars only. */}
+    <section
+      ref={heroRef}
+      id="inicio"
+      className="aan-hero aan-blue-hero aan-reference-hero aan-cinema relative min-h-screen overflow-hidden pt-16 font-aan-sans text-aan-white"
+      data-scene={scenes[sceneIndex].id}
+      data-motion={playing && !reducedMotion && visible ? "playing" : "paused"}
+    >
+      <div className="aan-cinema-backdrops" aria-hidden="true">
+        {scenes.map(({ id }, index) => (
+          <div
+            key={id}
+            className={`aan-cinema-backdrop aan-cinema-backdrop--${id}`}
+            data-active={index === sceneIndex}
+          />
+        ))}
+        <div className="aan-cinema-vignette" />
+      </div>
       <div className="aan-reference-stars" aria-hidden="true" />
 
       <div className="aan-reference-layout relative mx-auto grid w-full max-w-7xl items-center gap-7 px-4 pb-24 pt-8 lg:min-h-[730px] lg:grid-cols-[minmax(0,1.06fr)_minmax(0,.94fr)] lg:gap-10 lg:px-8 lg:pt-12">
@@ -73,15 +147,17 @@ export function HeroSection() {
             EU AUTOMATIZO.
           </p>
 
-
-
-
           {/* Arte 3D azul-cromada otimizada para o cabeçalho. */}
           <div className="aan-enter aan-reference-lettering" style={{ animationDelay: ".25s" }}>
             <h1 className="m-0 leading-none" aria-label="Alan Alves">
               <img
                 src={transparentLettering || "/assets/alan-alves-letreiro-3d.avif"}
-                style={{ opacity: transparentLettering ? 1 : 0, mixBlendMode: transparentLettering?.startsWith("data:image/png") ? "normal" : "screen" }}
+                style={{
+                  opacity: transparentLettering ? 1 : 0,
+                  mixBlendMode: transparentLettering?.startsWith("data:image/png")
+                    ? "normal"
+                    : "screen",
+                }}
                 alt="Alan Alves"
                 width={1200}
                 height={400}
@@ -92,42 +168,74 @@ export function HeroSection() {
             </h1>
           </div>
 
-          <p className="aan-enter mt-5 max-w-xl text-base leading-relaxed text-aan-white/85 sm:text-lg" style={{ animationDelay: "1.4s" }}>
-            Desenvolvedor web e especialista em automação e inteligência artificial. Crio sites, sistemas e robôs de WhatsApp que atendem, vendem e agendam por você — 24 horas por dia.
+          <p
+            className="aan-enter mt-5 max-w-xl text-base leading-relaxed text-aan-white/85 sm:text-lg"
+            style={{ animationDelay: ".4s" }}
+          >
+            Desenvolvedor web e especialista em automação e inteligência artificial. Crio sites,
+            sistemas e robôs de WhatsApp que atendem, vendem e agendam por você — 24 horas por dia.
           </p>
 
-          <div className="aan-enter mt-7 flex max-w-md flex-col gap-4" style={{ animationDelay: "1.55s" }}>
-            <Link to="/" hash="projetos" className="aan-btn inline-flex items-center justify-center gap-3 rounded-full px-8 py-4 font-aan-display text-sm font-bold tracking-wider sm:text-base">
+          <div
+            className="aan-enter mt-7 flex max-w-md flex-col gap-4"
+            style={{ animationDelay: ".55s" }}
+          >
+            <Link
+              to="/"
+              hash="projetos"
+              className="aan-btn inline-flex items-center justify-center gap-3 rounded-full px-8 py-4 font-aan-display text-sm font-bold tracking-wider sm:text-base"
+            >
               EXPLORAR MEUS PROJETOS <ArrowUpRight className="size-5" />
             </Link>
-            <a href={href} target="_blank" rel="noopener noreferrer"
-              className="aan-border aan-glow-hover inline-flex items-center justify-center gap-3 rounded-full px-8 py-4 font-aan-display text-sm font-bold tracking-wider text-aan-cyan sm:text-base">
-              <WhatsIcon className="size-6 [animation:aan-portal_2s_ease-in-out_infinite]" /> CRIAR MEU PROJETO
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="aan-border aan-glow-hover inline-flex items-center justify-center gap-3 rounded-full px-8 py-4 font-aan-display text-sm font-bold tracking-wider text-aan-cyan sm:text-base"
+            >
+              <WhatsIcon className="size-6 [animation:aan-portal_2s_ease-in-out_infinite]" /> CRIAR
+              MEU PROJETO
             </a>
           </div>
 
           {socials.length > 0 && (
-            <div className="aan-enter mt-8 flex items-center gap-4" style={{ animationDelay: "1.7s" }}>
+            <div
+              className="aan-enter mt-8 flex items-center gap-4"
+              style={{ animationDelay: ".7s" }}
+            >
               <span className="font-aan-display text-sm tracking-[0.25em]">SIGA-ME</span>
               {socials.map(({ href: h, Icon, label }) => (
-                <a key={label} href={h} target="_blank" rel="noopener noreferrer" aria-label={label} className="aan-social-ring grid size-12 place-items-center rounded-full">
+                <a
+                  key={label}
+                  href={h}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="aan-social-ring grid size-12 place-items-center rounded-full"
+                >
                   <Icon className="size-5" />
                 </a>
               ))}
             </div>
           )}
-
         </div>
 
-
-
-        <figure className="aan-portrait-panel aan-reference-portrait relative z-10 mx-auto w-full max-w-xl" aria-label="Foto de Alan Alves">
-          {/* HUD arcs positioned behind the original transparent portrait, not lightning bolts. */}
-          <div className="aan-hud" aria-hidden="true">
-            <span className="aan-hud-ring aan-hud-ring-outer" />
-            <span className="aan-hud-ring aan-hud-ring-inner" />
-            <span className="aan-hud-ticks" />
-            <span className="aan-hud-halo" />
+        <figure
+          className="aan-portrait-panel aan-reference-portrait relative z-10 mx-auto w-full max-w-xl"
+          aria-label="Foto de Alan Alves"
+        >
+          <div className="aan-cinema-stage" aria-hidden="true">
+            {scenes.map(({ id }, index) => (
+              <div
+                key={id}
+                className={`aan-cinema-set aan-cinema-set--${id}`}
+                data-active={sceneIndex === index}
+              >
+                <span className="aan-cinema-structure" />
+                <span className="aan-cinema-beam" />
+                <span className="aan-cinema-floor" />
+              </div>
+            ))}
           </div>
           <img
             src={retrato}
@@ -139,18 +247,46 @@ export function HeroSection() {
             className="aan-portrait-image aan-reference-photo relative z-10 block h-auto w-full object-contain"
           />
           <figcaption className="aan-projects-availability aan-reference-availability absolute bottom-[9%] left-[4%] z-20">
-            <span className="aan-projects-online"><span className="aan-status-dot size-3 rounded-full" /> ONLINE</span>
-            <strong>DISPONÍVEL PARA<br />PROJETOS</strong>
+            <span className="aan-projects-online">
+              <span className="aan-status-dot size-3 rounded-full" /> ONLINE
+            </span>
+            <strong>
+              DISPONÍVEL PARA
+              <br />
+              PROJETOS
+            </strong>
           </figcaption>
         </figure>
       </div>
 
-      <div aria-hidden className="aan-reference-bottom-waves pointer-events-none absolute inset-x-0 bottom-0 h-40 overflow-hidden">
-        <svg viewBox="0 0 2400 160" preserveAspectRatio="none" className="absolute bottom-0 h-full w-[200%] [animation:aan-wave_14s_linear_infinite]">
-          <path d="M0 110 Q300 40 600 110 T1200 110 T1800 110 T2400 110" stroke="var(--aan-blue)" strokeWidth="3" fill="none" style={{ filter: "drop-shadow(0 0 8px var(--aan-cyan))" }} />
-          <path d="M0 130 Q300 80 600 130 T1200 130 T1800 130 T2400 130" stroke="#9c3aff" strokeWidth="2" fill="none" style={{ filter: "drop-shadow(0 0 9px #9c3aff)" }} />
-        </svg>
-        <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-b from-transparent to-aan-space" />
+      <div className="aan-cinema-controls" role="group" aria-label="Cenas do cabeçalho">
+        {scenes.map(({ id, label }, index) => (
+          <button
+            key={id}
+            type="button"
+            aria-pressed={index === sceneIndex}
+            onClick={() => {
+              setPlaying(false);
+              setSceneIndex(index);
+            }}
+          >
+            {label}
+          </button>
+        ))}
+        {!reducedMotion && (
+          <button
+            type="button"
+            className="aan-cinema-toggle"
+            aria-label={playing ? "Pausar animação" : "Reproduzir animação"}
+            onClick={() => setPlaying((active) => !active)}
+          >
+            {playing ? (
+              <Pause size={16} aria-hidden="true" />
+            ) : (
+              <Play size={16} aria-hidden="true" />
+            )}
+          </button>
+        )}
       </div>
     </section>
   );
