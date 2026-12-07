@@ -17,7 +17,13 @@ export function QualityInline() {
     <div className="ag-quality-inline" role="radiogroup" aria-label="Qualidade gráfica">
       <span>Efeitos</span>
       {opts.map((o) => (
-        <button key={o} type="button" role="radio" aria-checked={preference === o} onClick={() => setPreference(o)}>
+        <button
+          key={o}
+          type="button"
+          role="radio"
+          aria-checked={preference === o}
+          onClick={() => setPreference(o)}
+        >
           {QUALITY_LABELS[o]}
         </button>
       ))}
