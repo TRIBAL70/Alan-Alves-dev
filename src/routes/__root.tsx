@@ -13,6 +13,8 @@ import { useEffect, type ReactNode } from "react";
 import heroV3Css from "../styles/hero-v3.css?url";
 
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { GlassEngine } from "@/glass/GlassEngine";
+import { GLASS_BOOT_SCRIPT } from "@/glass/quality";
 
 function NotFoundComponent() {
   return (
@@ -116,8 +118,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" data-ag-theme="liquid" suppressHydrationWarning>
       <head>
+        {/* ALAN GLASS ENGINE: aplica qualidade/movimento antes da primeira pintura */}
+        <script dangerouslySetInnerHTML={{ __html: GLASS_BOOT_SCRIPT }} />
         <HeadContent />
       </head>
       <body>
@@ -138,6 +142,8 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      {/* ALAN GLASS ENGINE: tema, filtros de refração e seletor de qualidade. Remova esta linha para desligar. */}
+      <GlassEngine />
     </QueryClientProvider>
   );
 }

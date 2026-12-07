@@ -1,0 +1,1155 @@
+/* =====================================================================
+ * ALAN GLASS ENGINE — materiais, tokens e motion
+ * Tudo com prefixo "ag-". O tema só é aplicado quando o <html> recebe
+ * data-ag-theme="liquid" (feito pelo GlassEngine), então remover o
+ * provedor devolve o visual anterior sem resíduos.
+ * ===================================================================== */
+
+:root {
+  --ag-black: #020408;
+  --ag-space: #030711;
+  --ag-deep: #081328;
+  --ag-electric: #0066ff;
+  --ag-neon: #00bfff;
+  --ag-cyan: #00f0ff;
+  --ag-ice: #a5efff;
+  --ag-crystal: #f5fcff;
+  --ag-live: #00ff88;
+  --ag-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ag-ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  /* Parâmetros globais ajustáveis (Effects Lab) */
+  --ag-intensity: 1;
+  --ag-speed: 1;
+  --ag-glass-alpha: 0.42;
+  --ag-glass-blur: 18px;
+  --ag-reflect: 0.55;
+  --ag-depth: 1;
+}
+
+/* ---------- Paleta oficial aplicada sobre os tokens existentes ---------- */
+html[data-ag-theme="liquid"] {
+  /* site.css (seções) — roxos trocados por azuis elétricos */
+  --background: oklch(10.5% 0.022 255);
+  --night: oklch(14% 0.04 255);
+  --neon-blue: #0066ff;
+  --neon-purple: #1f6bff;
+  --neon-violet: #00bfff;
+  --neon-cyan: #00e5ff;
+  --border: oklch(70% 0.14 230 / 0.22);
+  --gradient-btn: linear-gradient(120deg, #0047d6, #0a84ff 48%, #00bfff);
+  --gradient-neon: linear-gradient(120deg, #a5efff, #00f0ff 30%, #00bfff 60%, #0066ff);
+  --glow-purple: 0 0 30px rgb(0 140 255 / 0.45);
+  /* hero-v3.css (cabeçalho) */
+  --aan-space: #030711;
+  --aan-deep: #081328;
+  --aan-violet: #1f6bff;
+  --aan-magenta: #00bfff;
+  --aan-blue: #33c9ff;
+  --aan-cyan: #00f0ff;
+  --aan-online: #00ff88;
+  --aan-gradient: linear-gradient(90deg, #0066ff, #00bfff 60%, #00f0ff);
+  background: var(--ag-black);
+}
+html[data-ag-theme="liquid"] body {
+  background-color: var(--ag-black);
+}
+
+/* ======================= MATERIAIS DE VIDRO ======================= */
+.ag-glass {
+  --ag-tint: 3 7 17;
+  --ag-edge: 165 239 255;
+  --ag-mx: 50%;
+  --ag-my: 0%;
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / calc(0.09 * var(--ag-reflect))), transparent 38%),
+    rgb(var(--ag-tint) / var(--ag-glass-alpha));
+  -webkit-backdrop-filter: blur(var(--ag-glass-blur)) saturate(170%) brightness(1.06);
+  backdrop-filter: blur(var(--ag-glass-blur)) saturate(170%) brightness(1.06);
+  box-shadow:
+    inset 0 1px 0 rgb(var(--ag-edge) / 0.38),
+    inset 0 -1px 0 rgb(0 0 0 / 0.5),
+    inset 1px 0 0 rgb(var(--ag-edge) / 0.1),
+    inset -1px 0 0 rgb(var(--ag-edge) / 0.1),
+    0 12px 40px -12px rgb(0 0 0 / 0.75),
+    0 0 0 1px rgb(var(--ag-edge) / 0.1);
+}
+/* Reflexo especular que acompanha o cursor */
+.ag-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(
+    160px 120px at var(--ag-mx) var(--ag-my),
+    rgb(var(--ag-edge) / calc(0.22 * var(--ag-reflect))),
+    transparent 70%
+  );
+  opacity: 0.9;
+  transition: opacity 0.4s;
+}
+/* Borda polida com dispersão cromática discreta */
+.ag-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: 1px;
+  background: linear-gradient(
+    135deg,
+    rgb(245 252 255 / 0.55),
+    rgb(0 240 255 / 0.18) 22%,
+    transparent 45%,
+    rgb(0 102 255 / 0.25) 78%,
+    rgb(255 80 160 / 0.08) 92%,
+    rgb(245 252 255 / 0.3)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.ag-glass--crystal {
+  --ag-tint: 200 235 255;
+  --ag-glass-alpha: 0.06;
+  -webkit-backdrop-filter: blur(6px) saturate(190%) brightness(1.15) contrast(1.05);
+  backdrop-filter: blur(6px) saturate(190%) brightness(1.15) contrast(1.05);
+}
+.ag-glass--frosted {
+  --ag-tint: 12 22 42;
+  --ag-glass-alpha: 0.58;
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+  backdrop-filter: blur(26px) saturate(140%);
+}
+.ag-glass--dark {
+  --ag-tint: 2 4 8;
+  --ag-glass-alpha: 0.66;
+  --ag-edge: 0 191 255;
+}
+/* Refração real do fundo (Chromium, qualidade ULTRA/CINEMATIC) */
+html[data-ag-refract="on"][data-ag-quality="ultra"] .ag-glass--crystal,
+html[data-ag-refract="on"][data-ag-quality="cinematic"] .ag-glass--crystal,
+html[data-ag-refract="on"][data-ag-quality="cinematic"] .ag-glass--dark.ag-refract {
+  -webkit-backdrop-filter: url(#ag-refract) blur(4px) saturate(190%) brightness(1.12);
+  backdrop-filter: url(#ag-refract) blur(4px) saturate(190%) brightness(1.12);
+}
+html[data-ag-quality="eco"] .ag-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  --ag-glass-alpha: 0.88;
+}
+html[data-ag-quality="eco"] .ag-glass::before {
+  display: none;
+}
+
+/* ======================= NEON BORDER / ENERGIA ======================= */
+@property --ag-ang {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes ag-spin-ang {
+  to {
+    --ag-ang: 360deg;
+  }
+}
+.ag-neon-border {
+  position: relative;
+  isolation: isolate;
+}
+.ag-neon-border::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--ag-ang),
+    transparent 0 62%,
+    var(--ag-neon) 78%,
+    var(--ag-crystal) 84%,
+    var(--ag-cyan) 88%,
+    transparent 100%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: ag-spin-ang calc(5s / var(--ag-speed)) linear infinite;
+  filter: drop-shadow(0 0 6px rgb(0 191 255 / 0.6));
+}
+@keyframes ag-pulse {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+.ag-energy-pulse {
+  position: relative;
+}
+.ag-energy-pulse::before,
+.ag-energy-pulse::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  border: 1px solid var(--ag-neon);
+  animation: ag-pulse 2.6s var(--ag-ease-out) infinite;
+  pointer-events: none;
+}
+.ag-energy-pulse::after {
+  animation-delay: 1.3s;
+}
+
+/* ======================= METAL LÍQUIDO ======================= */
+@keyframes ag-metal-flow {
+  0% {
+    background-position:
+      0% 50%,
+      0 0;
+  }
+  100% {
+    background-position:
+      200% 50%,
+      0 0;
+  }
+}
+.ag-metal {
+  --ag-mx: 50%;
+  --ag-my: 50%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #f5fcff !important;
+  text-shadow:
+    0 1px 0 rgb(0 20 60 / 0.6),
+    0 0 12px rgb(0 200 255 / 0.45);
+  background:
+    linear-gradient(
+        100deg,
+        transparent 20%,
+        rgb(165 239 255 / 0.55) 36%,
+        rgb(255 255 255 / 0.85) 40%,
+        rgb(0 191 255 / 0.45) 46%,
+        transparent 62%
+      )
+      0 50% / 200% 100%,
+    linear-gradient(
+      180deg,
+      #5fd4ff 0%,
+      #0a84ff 22%,
+      #0047d6 50%,
+      #0a2c7a 51%,
+      #0066ff 78%,
+      #7fe3ff 100%
+    ) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.75),
+    inset 0 -2px 0 rgb(0 20 70 / 0.6),
+    inset 0 0 0 1px rgb(165 239 255 / 0.4),
+    0 0 0 1px rgb(0 102 255 / 0.55),
+    0 10px 30px -8px rgb(0 102 255 / 0.65),
+    0 0 26px rgb(0 191 255 / 0.35) !important;
+  transition:
+    transform 0.35s var(--ag-ease-spring),
+    box-shadow 0.35s,
+    filter 0.35s;
+  animation: ag-metal-flow calc(5.5s / var(--ag-speed)) linear infinite;
+  will-change: transform;
+}
+/* reflexo local que segue o cursor */
+.ag-metal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    120px 60px at var(--ag-mx) var(--ag-my),
+    rgb(255 255 255 / 0.45),
+    transparent 70%
+  );
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+/* o brilho antigo (aan-btn::after) dá lugar ao fluxo metálico */
+.ag-metal.aan-btn::after {
+  display: none;
+}
+.ag-metal:hover {
+  filter: brightness(1.08) saturate(1.1);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.85),
+    inset 0 -2px 0 rgb(0 20 70 / 0.6),
+    inset 0 0 0 1px rgb(165 239 255 / 0.55),
+    0 0 0 1px rgb(0 191 255 / 0.8),
+    0 16px 40px -10px rgb(0 102 255 / 0.85),
+    0 0 44px rgb(0 240 255 / 0.45) !important;
+}
+.ag-metal:active {
+  transform: translate3d(var(--ag-tx, 0), var(--ag-ty, 0), 0) scale(0.965) !important;
+  transition-duration: 0.08s;
+}
+.ag-metal:focus-visible {
+  outline: 2px solid var(--ag-crystal);
+  outline-offset: 3px;
+}
+.ag-metal[data-state="loading"] {
+  pointer-events: none;
+  filter: saturate(0.7);
+}
+.ag-metal[data-state="loading"] .ag-metal-label {
+  opacity: 0.6;
+}
+.ag-metal[data-state="success"] {
+  background: linear-gradient(180deg, #7dffc4, #00c86e 50%, #00994f 51%, #00ff88) !important;
+}
+.ag-ripple {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgb(245 252 255 / 0.95),
+    rgb(0 240 255 / 0.5) 40%,
+    transparent 70%
+  );
+  animation: ag-ripple 0.7s var(--ag-ease-out) forwards;
+  z-index: 2;
+}
+@keyframes ag-ripple {
+  to {
+    transform: scale(26);
+    opacity: 0;
+  }
+}
+.ag-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 2px solid rgb(245 252 255 / 0.3);
+  border-top-color: #f5fcff;
+  animation: ag-spin 0.8s linear infinite;
+}
+@keyframes ag-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Botões contornados (ex.: CRIAR MEU PROJETO) ganham vidro escuro + borda viva */
+html[data-ag-theme="liquid"] .aan-border::after {
+  background: linear-gradient(180deg, rgb(8 19 40 / 0.85), rgb(2 4 8 / 0.9));
+  border-color: rgb(0 191 255 / 0.55);
+}
+
+/* Magnético: a posição vem de --ag-tx/--ag-ty */
+.ag-magnetic {
+  transform: translate3d(var(--ag-tx, 0), var(--ag-ty, 0), 0);
+}
+
+/* ======================= CARTÕES HOLOGRÁFICOS ======================= */
+.ag-holo {
+  --ag-rx: 0deg;
+  --ag-ry: 0deg;
+  --ag-gx: 50%;
+  --ag-gy: 50%;
+  --ag-lift: 0;
+  transform: perspective(900px) rotateX(var(--ag-rx)) rotateY(var(--ag-ry))
+    translateZ(calc(var(--ag-lift) * 14px));
+  transform-style: preserve-3d;
+  transition:
+    transform 0.5s var(--ag-ease-out),
+    box-shadow 0.5s;
+  will-change: transform;
+}
+.ag-holo[data-tilting="true"] {
+  transition:
+    transform 0.08s linear,
+    box-shadow 0.3s;
+}
+.ag-holo-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: calc(0.25 + var(--ag-lift) * 0.75);
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(
+      420px 260px at var(--ag-gx) var(--ag-gy),
+      rgb(165 239 255 / 0.22),
+      transparent 60%
+    ),
+    linear-gradient(
+      115deg,
+      transparent 30%,
+      rgb(0 240 255 / calc(0.1 * var(--ag-lift))) calc(var(--ag-gx) - 10%),
+      rgb(0 102 255 / calc(0.12 * var(--ag-lift))) var(--ag-gx),
+      rgb(165 239 255 / calc(0.1 * var(--ag-lift))) calc(var(--ag-gx) + 10%),
+      transparent 70%
+    );
+  transition: opacity 0.4s;
+}
+.ag-holo-scan {
+  position: absolute;
+  inset: 0;
+  z-index: 29;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: calc(var(--ag-lift) * 0.5);
+  background: repeating-linear-gradient(0deg, rgb(0 240 255 / 0.06) 0 1px, transparent 1px 4px);
+  transition: opacity 0.4s;
+}
+.ag-holo:hover,
+.ag-holo[data-pressed="true"],
+.ag-holo:focus-within {
+  --ag-lift: 1;
+  box-shadow:
+    0 30px 60px -24px rgb(0 0 0 / 0.9),
+    0 0 0 1px rgb(0 191 255 / 0.5),
+    0 0 36px -4px rgb(0 191 255 / 0.45);
+}
+.ag-holo img {
+  transition: transform 0.6s var(--ag-ease-out);
+}
+.ag-holo:hover img.relative,
+.ag-holo[data-pressed="true"] img.relative {
+  transform: translateZ(30px) scale(1.035);
+}
+/* Superfície de vidro escuro nos cartões do portfólio */
+html[data-ag-theme="liquid"] #projetos article.glass {
+  background: linear-gradient(180deg, rgb(165 239 255 / 0.06), transparent 30%), rgb(3 7 17 / 0.86);
+}
+/* desfoque real por trás dos cartões só nos níveis altos (custo de GPU) */
+html[data-ag-theme="liquid"][data-ag-quality="ultra"] #projetos article.glass,
+html[data-ag-theme="liquid"][data-ag-quality="cinematic"] #projetos article.glass {
+  background: linear-gradient(180deg, rgb(165 239 255 / 0.06), transparent 30%), rgb(3 7 17 / 0.72);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
+}
+
+/* ======================= SPOTLIGHT ======================= */
+.ag-spot {
+  --ag-sx: -999px;
+  --ag-sy: -999px;
+}
+.ag-spot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    260px circle at var(--ag-sx) var(--ag-sy),
+    rgb(0 191 255 / calc(0.12 * var(--ag-intensity))),
+    transparent 65%
+  );
+  z-index: 0;
+}
+html[data-ag-theme="liquid"] .glass {
+  background: color-mix(in oklab, var(--ag-space) 62%, transparent);
+}
+
+/* ======================= REVELAÇÃO CINEMATOGRÁFICA ======================= */
+html[data-ag-motion="full"] .ag-reveal {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0) scale(0.985);
+  transition:
+    opacity 0.9s var(--ag-ease-out),
+    transform 1.1s var(--ag-ease-out);
+  transition-delay: var(--ag-delay, 0ms);
+}
+html[data-ag-motion="full"] .ag-reveal.ag-in {
+  opacity: 1;
+  transform: none;
+}
+/* Máscara de texto com iluminação progressiva */
+.ag-text-reveal {
+  /* Sem JS o texto fica totalmente visível; a animação só entra no cliente. */
+  --ag-p: 115%;
+  background: linear-gradient(
+    90deg,
+    #f5fcff 0%,
+    #a5efff calc(var(--ag-p) - 8%),
+    #00f0ff var(--ag-p),
+    rgb(165 239 255 / 0.12) calc(var(--ag-p) + 6%)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@property --ag-p {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+html[data-ag-motion="full"] .ag-text-reveal {
+  --ag-p: 0%;
+}
+html[data-ag-motion="full"] .ag-text-reveal.ag-in {
+  animation: ag-illuminate 2.4s var(--ag-ease-out) forwards;
+}
+html[data-ag-motion="reduced"] .ag-text-reveal,
+.ag-text-reveal.ag-done {
+  --ag-p: 115%;
+}
+@keyframes ag-illuminate {
+  to {
+    --ag-p: 115%;
+  }
+}
+
+/* ======================= LINHAS DE ENERGIA ENTRE SEÇÕES ======================= */
+html[data-ag-theme="liquid"] main > section + section {
+  position: relative;
+}
+html[data-ag-theme="liquid"] main > section + section::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: min(1100px, 92vw);
+  height: 1px;
+  transform: translateX(-50%) scaleX(var(--ag-line, 0.15));
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgb(0 102 255 / 0.6) 20%,
+    #00f0ff 50%,
+    rgb(0 102 255 / 0.6) 80%,
+    transparent
+  );
+  box-shadow: 0 0 12px rgb(0 191 255 / 0.6);
+  opacity: 0.7;
+  transition: transform 1.4s var(--ag-ease-out);
+  pointer-events: none;
+}
+html[data-ag-theme="liquid"] main > section.ag-line-in + section::before,
+html[data-ag-theme="liquid"] main > section + section.ag-line-in::before {
+  --ag-line: 1;
+}
+
+/* ======================= HERO CINEMATOGRÁFICO ======================= */
+.ag-hero-field {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+  mix-blend-mode: screen;
+}
+.ag-hero-field[data-ready="true"] {
+  opacity: 1;
+}
+#inicio.aan-cinema .aan-reference-layout {
+  z-index: 2;
+}
+/* Parallax pelo ponteiro (vars definidas pelo Hero) */
+.ag-parallax {
+  transform: translate3d(
+    calc(var(--ag-px, 0) * var(--ag-depth-k, 10px)),
+    calc(var(--ag-py, 0) * var(--ag-depth-k, 10px)),
+    0
+  );
+  transition: transform 0.6s var(--ag-ease-out);
+}
+/* Letreiro: brilho de metal líquido recortado pelo próprio desenho */
+.ag-lettering {
+  position: relative;
+}
+.ag-lettering-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: left center;
+  mask-position: left center;
+  background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgb(255 255 255 / 0.85) 45%,
+      rgb(0 240 255 / 0.6) 50%,
+      transparent 60%
+    ) -150%
+    0 / 60% 100% no-repeat;
+  mix-blend-mode: screen;
+  animation: ag-sheen-sweep calc(6s / var(--ag-speed)) var(--ag-ease-out) 2.2s infinite;
+}
+@keyframes ag-sheen-sweep {
+  0% {
+    background-position: -150% 0;
+  }
+  45%,
+  100% {
+    background-position: 250% 0;
+  }
+}
+.ag-particle-logo {
+  position: absolute;
+  inset: -12% -6%;
+  width: 112%;
+  height: 124%;
+  pointer-events: none;
+  z-index: 3;
+}
+.ag-hero-tagline {
+  margin: -0.6rem 0 1.1rem;
+  font-family: "Orbitron", sans-serif;
+  font-size: clamp(0.8rem, 1.5vw, 1rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  max-width: 36rem;
+}
+.ag-hero-tagline strong {
+  font-weight: 700;
+}
+/* Reflexo de luz varrendo o retrato (por cima, sem alterar a foto) */
+.ag-portrait-light {
+  position: absolute;
+  inset: 0;
+  z-index: 11;
+  pointer-events: none;
+  background: radial-gradient(
+    60% 45% at calc(50% + var(--ag-px, 0) * 18%) calc(30% + var(--ag-py, 0) * 12%),
+    rgb(0 191 255 / 0.12),
+    transparent 70%
+  );
+}
+html[data-ag-quality="eco"] .ag-portrait-light {
+  display: none;
+}
+
+/* ======================= NAVEGAÇÃO DE VIDRO ======================= */
+.ag-nav {
+  background: transparent !important;
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+  transition: padding 0.5s var(--ag-ease-out);
+}
+.ag-nav-shell {
+  margin: 0 auto;
+  border-radius: 0;
+  transition:
+    max-width 0.6s var(--ag-ease-out),
+    margin 0.6s var(--ag-ease-out),
+    border-radius 0.6s var(--ag-ease-out),
+    background 0.5s,
+    box-shadow 0.5s;
+  max-width: 100%;
+}
+.ag-nav-shell:not(.ag-glass) {
+  background: linear-gradient(180deg, rgb(2 4 8 / 0.75), transparent);
+}
+.ag-nav[data-scrolled="true"] .ag-nav-shell {
+  max-width: min(1240px, calc(100% - 24px));
+  margin-top: 10px;
+  border-radius: 22px;
+}
+.ag-nav-links {
+  position: relative;
+}
+.ag-nav-indicator {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  height: 34px;
+  margin-top: -17px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgb(165 239 255 / 0.16), rgb(0 102 255 / 0.12));
+  box-shadow:
+    inset 0 1px 0 rgb(245 252 255 / 0.35),
+    inset 0 0 0 1px rgb(0 191 255 / 0.35),
+    0 0 18px rgb(0 191 255 / 0.25);
+  transition:
+    transform 0.55s var(--ag-ease-spring),
+    width 0.55s var(--ag-ease-spring),
+    opacity 0.3s;
+}
+.ag-nav-link {
+  position: relative;
+  z-index: 1;
+  white-space: nowrap;
+  padding: 0.45rem 0.6rem;
+  border-radius: 999px;
+}
+.ag-nav-link:focus-visible,
+.ag-nav a:focus-visible,
+.ag-nav button:focus-visible {
+  outline: 2px solid var(--ag-cyan);
+  outline-offset: 2px;
+}
+.ag-nav-mobile {
+  margin: 8px 12px 0;
+  border-radius: 20px;
+  padding: 0.6rem 0.75rem;
+  transform-origin: top center;
+  animation: ag-drop 0.35s var(--ag-ease-spring);
+}
+@keyframes ag-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+}
+
+/* ======================= SKY IA HOLOGRÁFICA ======================= */
+.sky-launcher {
+  isolation: isolate;
+}
+.sky-launcher .ag-sky-holo {
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+html[data-ag-theme="liquid"] .sky-launcher {
+  filter: drop-shadow(0 0 14px rgb(0 160 255 / 0.45));
+}
+html[data-ag-theme="liquid"] .sky-launcher > span:last-child {
+  border-color: rgb(0 191 255 / 0.6);
+  background: rgb(3 7 17 / 0.85);
+  box-shadow: inset 0 1px 0 rgb(165 239 255 / 0.25);
+}
+.sky-launcher[data-sky-state] > span:last-child::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 5px;
+  border-radius: 50%;
+  vertical-align: 1px;
+  background: var(--ag-state);
+  box-shadow: 0 0 6px var(--ag-state);
+}
+.ag-sky-holo {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  width: 92px;
+  height: 92px;
+  margin-left: -46px;
+  pointer-events: none;
+  z-index: -1;
+}
+.ag-sky-holo i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgb(0 240 255 / 0.55);
+  transform: rotateX(72deg);
+  box-shadow:
+    0 0 14px rgb(0 191 255 / 0.55),
+    inset 0 0 14px rgb(0 191 255 / 0.4);
+}
+.ag-sky-holo i:nth-child(2) {
+  inset: 12px;
+  border-style: dashed;
+  border-color: rgb(165 239 255 / 0.6);
+  animation: ag-ring-spin calc(9s / var(--ag-speed)) linear infinite;
+}
+.ag-sky-holo i:nth-child(3) {
+  inset: -10px;
+  opacity: 0.4;
+  animation: ag-ring-breathe 3.2s ease-in-out infinite;
+}
+.ag-sky-holo b {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin: -2px;
+  border-radius: 50%;
+  background: #a5efff;
+  box-shadow: 0 0 8px #00f0ff;
+  animation: ag-orbit calc(6s / var(--ag-speed)) linear infinite;
+}
+.ag-sky-holo b:nth-of-type(2) {
+  animation-delay: -2s;
+}
+.ag-sky-holo b:nth-of-type(3) {
+  animation-delay: -4s;
+}
+@keyframes ag-ring-spin {
+  to {
+    transform: rotateX(72deg) rotateZ(360deg);
+  }
+}
+@keyframes ag-ring-breathe {
+  50% {
+    transform: rotateX(72deg) scale(1.12);
+    opacity: 0.15;
+  }
+}
+@keyframes ag-orbit {
+  from {
+    transform: rotate(0deg) translateX(46px) scaleY(0.32) rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg) translateX(46px) scaleY(0.32) rotate(-360deg);
+  }
+}
+.sky-launcher img {
+  animation: ag-float 4.5s ease-in-out infinite;
+}
+@keyframes ag-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+/* Estados reais (definidos pelo sky-chat.js) */
+.ag-sky-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+.ag-sky-state::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ag-state, #00ff88);
+  box-shadow: 0 0 10px var(--ag-state, #00ff88);
+}
+[data-sky-state="idle"] {
+  --ag-state: #a5efff;
+}
+[data-sky-state="available"] {
+  --ag-state: #00ff88;
+}
+[data-sky-state="connecting"] {
+  --ag-state: #00bfff;
+}
+[data-sky-state="connecting"] .ag-sky-state::before {
+  animation: ag-blink 0.8s ease-in-out infinite;
+}
+[data-sky-state="error"] {
+  --ag-state: #ff5470;
+}
+@keyframes ag-blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+/* Janela da conversa em vidro líquido escuro */
+html[data-ag-theme="liquid"] .sky-floating {
+  background: rgb(3 7 17 / 0.78) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgb(0 191 255 / 0.35) !important;
+  box-shadow:
+    inset 0 1px 0 rgb(165 239 255 / 0.3),
+    0 30px 80px -20px rgb(0 0 0 / 0.9),
+    0 0 40px -8px rgb(0 102 255 / 0.45) !important;
+  transform-origin: bottom right;
+  animation: ag-panel-in 0.45s var(--ag-ease-spring);
+}
+@keyframes ag-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+}
+/* Ondas de energia enquanto a conexão com a Sky é estabelecida */
+.sky-chat[data-sky-state="connecting"] .sky-maker-body {
+  position: relative;
+}
+.sky-chat[data-sky-state="connecting"] .sky-maker-body::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, #00f0ff, transparent) 0 0 / 40% 100% no-repeat;
+  animation: ag-wave-run 1.1s linear infinite;
+}
+@keyframes ag-wave-run {
+  from {
+    background-position: -40% 0;
+  }
+  to {
+    background-position: 140% 0;
+  }
+}
+
+/* ======================= CRISTAL 3D ======================= */
+.ag-crystal {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+}
+.ag-crystal canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ag-crystal-static {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.ag-crystal-static img {
+  width: 58%;
+  filter: drop-shadow(0 0 24px rgb(0 191 255 / 0.7)) drop-shadow(0 0 60px rgb(0 102 255 / 0.5));
+}
+.ag-crystal-static::before {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(0 191 255 / 0.35), transparent 70%);
+}
+
+/* ======================= SELETOR DE QUALIDADE ======================= */
+.ag-quality {
+  position: fixed;
+  left: 14px;
+  bottom: 14px;
+  z-index: 45;
+  border-radius: 999px;
+  font:
+    600 11px/1 "Exo 2",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.08em;
+  color: #e6f8ff;
+}
+.ag-quality > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 999px;
+  min-height: 36px;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.ag-quality > button:focus-visible,
+.ag-quality-menu button:focus-visible {
+  outline: 2px solid var(--ag-cyan);
+  outline-offset: 2px;
+}
+.ag-quality-menu {
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 8px);
+  min-width: 210px;
+  padding: 0.4rem;
+  border-radius: 16px;
+  display: grid;
+  gap: 2px;
+  animation: ag-drop 0.3s var(--ag-ease-spring);
+}
+.ag-quality-menu button {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  text-align: left;
+  color: #cfefff;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+.ag-quality-menu button small {
+  color: rgb(165 239 255 / 0.6);
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.ag-quality-menu button[aria-checked="true"] {
+  background: rgb(0 191 255 / 0.16);
+  color: #fff;
+}
+.ag-quality-menu button:hover {
+  background: rgb(0 191 255 / 0.1);
+}
+/* No celular o seletor fica dentro do menu (não cobre conteúdo) */
+@media (max-width: 1023px) {
+  .ag-quality {
+    display: none;
+  }
+}
+.ag-quality-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 10px 12px 4px;
+  border-top: 1px solid rgb(0 191 255 / 0.18);
+  font-size: 11px;
+}
+.ag-quality-inline span {
+  width: 100%;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgb(165 239 255 / 0.7);
+}
+.ag-quality-inline button {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid rgb(0 191 255 / 0.3);
+  background: none;
+  color: #cfefff;
+  font: inherit;
+}
+.ag-quality-inline button[aria-checked="true"] {
+  background: rgb(0 191 255 / 0.18);
+  border-color: #00bfff;
+  color: #fff;
+}
+@media (max-width: 640px) {
+  .ag-nav[data-scrolled="true"] .ag-nav-shell {
+    max-width: calc(100% - 12px);
+    margin-top: 6px;
+    border-radius: 18px;
+  }
+  .ag-nav-shell > div {
+    padding-inline: 0.75rem;
+  }
+}
+
+/* ======================= ECO / MOVIMENTO REDUZIDO ======================= */
+html[data-ag-quality="eco"] .ag-metal,
+html[data-ag-quality="eco"] .ag-neon-border::after,
+html[data-ag-quality="eco"] .ag-lettering-sheen,
+html[data-ag-quality="eco"] .ag-sky-holo *,
+html[data-ag-quality="eco"] .sky-launcher img,
+html[data-ag-motion="reduced"] .ag-metal,
+html[data-ag-motion="reduced"] .ag-neon-border::after,
+html[data-ag-motion="reduced"] .ag-lettering-sheen,
+html[data-ag-motion="reduced"] .ag-sky-holo *,
+html[data-ag-motion="reduced"] .sky-launcher img,
+html[data-ag-motion="reduced"] .ag-energy-pulse::before,
+html[data-ag-motion="reduced"] .ag-energy-pulse::after {
+  animation: none !important;
+}
+html[data-ag-motion="reduced"] .ag-holo,
+html[data-ag-motion="reduced"] .ag-parallax,
+html[data-ag-motion="reduced"] .ag-magnetic {
+  transform: none !important;
+}
+html[data-ag-motion="reduced"] .ag-hero-field {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ag-ripple {
+    display: none;
+  }
+}
+
+/* Controle de rolagem do portfólio: cursor em metal líquido azul */
+html[data-ag-theme="liquid"] .portfolio-energy input::-webkit-slider-thumb {
+  background: linear-gradient(180deg, #a5efff, #0a84ff 50%, #0047d6 51%, #00bfff);
+  box-shadow:
+    0 0 12px #00bfff,
+    0 0 25px rgb(0 102 255 / 0.6);
+}
+html[data-ag-theme="liquid"] .portfolio-energy input::-moz-range-thumb {
+  background: linear-gradient(180deg, #a5efff, #0a84ff 50%, #0047d6 51%, #00bfff);
+  box-shadow:
+    0 0 12px #00bfff,
+    0 0 25px rgb(0 102 255 / 0.6);
+}
+
+/* Movimento reduzido: também pausa as animações contínuas que já existiam no site */
+html[data-ag-motion="reduced"] [class*="animate-"] {
+  animation: none !important;
+}
+
+/* Sky IA: painel em vidro escuro com a paleta oficial (sem roxo) */
+html[data-ag-theme="liquid"] .sky-chat {
+  --sky-violet: #0066ff;
+  --sky-cyan: #00f0ff;
+  border-color: rgb(0 191 255 / 0.4);
+  background:
+    linear-gradient(180deg, rgb(165 239 255 / 0.05), transparent 30%),
+    #030711;
+  box-shadow:
+    inset 0 1px 0 rgb(165 239 255 / 0.22),
+    0 0 32px -6px rgb(0 102 255 / 0.45);
+}
+html[data-ag-theme="liquid"] .sky-chat-head {
+  background: linear-gradient(120deg, #081328, #030711);
+  border-bottom-color: rgb(0 191 255 / 0.18);
+}
+html[data-ag-theme="liquid"] .sky-consent input {
+  accent-color: #00bfff;
+}
+html[data-ag-theme="liquid"] .sky-banner {
+  --sky-banner-purple-glow: rgb(0 102 255 / 0.27);
+}
+html[data-ag-theme="liquid"] .sky-primary {
+  background: linear-gradient(180deg, #5fd4ff 0%, #0a84ff 22%, #0047d6 50%, #0a2c7a 51%, #0066ff 78%, #7fe3ff 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.7),
+    inset 0 0 0 1px rgb(165 239 255 / 0.4),
+    0 8px 24px -8px rgb(0 102 255 / 0.7);
+  text-shadow: 0 1px 0 rgb(0 20 60 / 0.6);
+  transition: transform 0.3s var(--ag-ease-spring), filter 0.3s;
+}
+html[data-ag-theme="liquid"] .sky-primary:hover {
+  filter: brightness(1.08);
+}
+html[data-ag-theme="liquid"] .sky-primary:active {
+  transform: scale(0.97);
+}
+/* Base holográfica atrás do mascote no cabeçalho do chat */
+html[data-ag-theme="liquid"] .sky-chat-head .ai-mascot {
+  position: relative;
+}
+html[data-ag-theme="liquid"] .sky-chat-head .ai-mascot::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: 2px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid rgb(0 240 255 / 0.6);
+  box-shadow: 0 0 14px rgb(0 191 255 / 0.6), inset 0 0 10px rgb(0 191 255 / 0.45);
+  pointer-events: none;
+}
+html[data-ag-theme="liquid"] .sky-maker-start {
+  background:
+    radial-gradient(ellipse at top right, rgb(0 102 255 / 0.28), transparent 70%),
+    #050b1a;
+}
