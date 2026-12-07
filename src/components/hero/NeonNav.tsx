@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import { QualityInline } from "@/glass/components/QualitySwitcher";
 // Preserve original Alan Alves Dev site logo; only navigation/header styling comes from Alan Alves Digital.
 const icon = "/assets/a-sites-logo-3d.svg?v=20261102b";
 const NAV = [
@@ -11,9 +12,32 @@ const NAV = [
 ] as const;
 const CONTACT_URL = "https://wa.me/5551999938323?text=Ol%C3%A1%20Alan!%20Vi%20seu%20site%20e%20quero%20criar%20meu%20projeto.";
 
-function NavItem({ hash, className, onClick, children }: { hash: string; className: string; onClick?: () => void; children: React.ReactNode }) {
-  if (hash === "robo") return <Link to="/robo-whatsapp" className={className} onClick={onClick}>{children}</Link>;
-  return <Link to="/" hash={hash} className={className} onClick={onClick}>{children}</Link>;
+type ItemProps = { hash: string; className: string; onClick?: () => void; children: React.ReactNode; itemRef?: (el: HTMLAnchorElement | null) => void; current?: boolean };
+function NavItem({ hash, className, onClick, children, itemRef, current }: ItemProps) {
+  const aria = current ? ("location" as const) : undefined;
+  if (hash === "robo") return <Link ref={itemRef} to="/robo-whatsapp" className={className} onClick={onClick} aria-current={aria}>{children}</Link>;
+  return <Link ref={itemRef} to="/" hash={hash} className={className} onClick={onClick} aria-current={aria}>{children}</Link>;
+}
+
+// Indicador deslizante do item ativo (vidro líquido), medido no layout real.
+function useIndicator(active: string) {
+  const items = useRef(new Map<string, HTMLAnchorElement>());
+  const [box, setBox] = useState<{ x: number; w: number } | null>(null);
+  useLayoutEffect(() => {
+    const measure = () => {
+      const el = items.current.get(active);
+      setBox(el && el.offsetParent ? { x: el.offsetLeft, w: el.offsetWidth } : null);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => window.removeEventListener("resize", measure);
+  }, [active]);
+  const register = (hash: string) => (el: HTMLAnchorElement | null) => {
+    if (el) items.current.set(hash, el);
+    else items.current.delete(hash);
+  };
+  return { box, register };
 }
 
 export function NeonNav() {
@@ -41,9 +65,11 @@ export function NeonNav() {
   }, []);
 
   const href = CONTACT_URL;
+  const { box, register } = useIndicator(active);
 
   return (
-    <header data-scrolled={scrolled} className="aan-nav fixed inset-x-0 top-0 z-50 font-aan-sans text-aan-white">
+    <header data-scrolled={scrolled} className="aan-nav ag-nav fixed inset-x-0 top-0 z-50 font-aan-sans text-aan-white">
+      <div className={`ag-nav-shell${scrolled || open ? " ag-glass ag-glass--dark ag-refract" : ""}`}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
         <Link to="/" hash="inicio" className="flex items-center gap-3">
           <img src={icon} alt="" width={52} height={52} className="size-10 rounded-lg [animation:aan-portal_3s_ease-in-out_infinite] shadow-[0_0_14px_var(--aan-cyan)]" />
@@ -52,32 +78,34 @@ export function NeonNav() {
             <span className="block text-[10px] tracking-[0.25em] text-aan-blue">WEB DEVELOPER • AI AUTOMATION</span>
           </span>
         </Link>
-        <nav className="hidden items-center gap-6 lg:flex">
+        <nav aria-label="Navegação principal" className="ag-nav-links hidden items-center gap-0.5 xl:gap-1.5 lg:flex">
+          <span className="ag-nav-indicator" aria-hidden="true" style={{ width: box?.w ?? 0, transform: `translateX(${box?.x ?? 0}px)`, opacity: box ? 1 : 0 }} />
           {NAV.map((n) => (
-            <NavItem key={n.hash} hash={n.hash}
-              className={`relative text-sm transition-colors hover:text-aan-cyan ${active === n.hash ? "text-aan-cyan" : "text-aan-white"}`}>
+            <NavItem key={n.hash} hash={n.hash} itemRef={register(n.hash)} current={active === n.hash}
+              className={`ag-nav-link text-sm transition-colors hover:text-aan-cyan ${active === n.hash ? "text-aan-cyan" : "text-aan-white"}`}>
               {n.label}
-              {active === n.hash && <span className="absolute -bottom-1.5 left-0 h-px w-full bg-aan-cyan shadow-[0_0_8px_var(--aan-cyan)]" />}
             </NavItem>
           ))}
         </nav>
         <a href={href} target="_blank" rel="noopener noreferrer"
-          className="aan-border aan-glow-hover group hidden items-center gap-2 rounded-full px-5 py-2 font-aan-display text-xs font-bold tracking-wider text-aan-cyan sm:inline-flex">
+          className="aan-border aan-glow-hover group hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-5 py-2 font-aan-display text-xs font-bold tracking-wider text-aan-cyan sm:inline-flex">
           VAMOS CONVERSAR <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
         </a>
-        <button aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} className="text-aan-cyan lg:hidden" onClick={() => setOpen(!open)}>
+        <button type="button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} className="grid size-10 place-items-center rounded-full text-aan-cyan lg:hidden" onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}
         </button>
       </div>
+      </div>
       {open && (
-        <nav className="flex flex-col gap-1 border-t border-aan-violet/40 bg-aan-space/95 px-4 py-3 lg:hidden">
+        <nav aria-label="Menu no celular" className="ag-nav-mobile ag-glass ag-glass--dark flex flex-col gap-1 lg:hidden">
           {NAV.map((n) => (
-            <NavItem key={n.hash} hash={n.hash} onClick={() => setOpen(false)}
-              className={`py-2 ${active === n.hash ? "text-aan-cyan" : ""}`}>{n.label}</NavItem>
+            <NavItem key={n.hash} hash={n.hash} onClick={() => setOpen(false)} current={active === n.hash}
+              className={`rounded-xl px-3 py-2.5 ${active === n.hash ? "bg-[rgb(0_191_255/0.12)] text-aan-cyan" : ""}`}>{n.label}</NavItem>
           ))}
-          <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="py-2 font-aan-display text-xs font-bold tracking-wider text-aan-cyan sm:hidden">
+          <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="px-3 py-2.5 font-aan-display text-xs font-bold tracking-wider text-aan-cyan sm:hidden">
             VAMOS CONVERSAR
           </a>
+          <QualityInline />
         </nav>
       )}
     </header>

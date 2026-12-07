@@ -11,10 +11,16 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as RoboWhatsappRouteImport } from './routes/robo-whatsapp'
+import { Route as EffectsLabRouteImport } from './routes/effects-lab'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EffectsLabRoute = EffectsLabRouteImport.update({
+  id: '/effects-lab',
+  path: '/effects-lab',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoboWhatsappRoute = RoboWhatsappRouteImport.update({
@@ -25,27 +31,31 @@ const RoboWhatsappRoute = RoboWhatsappRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/effects-lab': typeof EffectsLabRoute
   '/robo-whatsapp': typeof RoboWhatsappRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/effects-lab': typeof EffectsLabRoute
   '/robo-whatsapp': typeof RoboWhatsappRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/effects-lab': typeof EffectsLabRoute
   '/robo-whatsapp': typeof RoboWhatsappRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/robo-whatsapp'
+  fullPaths: '/' | '/effects-lab' | '/robo-whatsapp'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/robo-whatsapp'
-  id: '__root__' | '/' | '/robo-whatsapp'
+  to: '/' | '/effects-lab' | '/robo-whatsapp'
+  id: '__root__' | '/' | '/effects-lab' | '/robo-whatsapp'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  EffectsLabRoute: typeof EffectsLabRoute
   RoboWhatsappRoute: typeof RoboWhatsappRoute
 }
 
@@ -56,6 +66,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/effects-lab': {
+      id: '/effects-lab'
+      path: '/effects-lab'
+      fullPath: '/effects-lab'
+      preLoaderRoute: typeof EffectsLabRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/robo-whatsapp': {
@@ -70,6 +87,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  EffectsLabRoute: EffectsLabRoute,
   RoboWhatsappRoute: RoboWhatsappRoute,
 }
 export const routeTree = rootRouteImport

@@ -4,6 +4,7 @@ import { HomeMain } from "@/components/site/HomeMain";
 import { Footer } from "@/components/site/Footer";
 import { FloatWhats } from "@/components/site/FloatWhats";
 import { useHomeBehaviors } from "@/components/site/useHomeBehaviors";
+import { useGlassSite } from "@/glass/useGlassSite";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/")({
 
 function Index() {
   useHomeBehaviors();
+  useGlassSite();
   return (
     <>
       <NeonNav />

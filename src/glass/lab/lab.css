@@ -1,0 +1,285 @@
+.ag-lab {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 20px;
+  padding: 20px;
+  color: #e6f8ff;
+  background: radial-gradient(ellipse at 70% 0%, #081328, #020408 60%);
+  font-family: "Exo 2", system-ui, sans-serif;
+}
+.ag-lab-controls {
+  position: sticky;
+  top: 20px;
+  align-self: start;
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  border-radius: 24px;
+  padding: 20px;
+  display: grid;
+  gap: 16px;
+}
+.ag-lab-controls header small {
+  letter-spacing: 0.3em;
+  font-size: 10px;
+  color: #00bfff;
+}
+.ag-lab-controls h1 {
+  margin: 4px 0;
+  font:
+    800 20px/1.1 "Orbitron",
+    sans-serif;
+  letter-spacing: 0.06em;
+  background: linear-gradient(90deg, #f5fcff, #00f0ff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.ag-lab-controls header p {
+  margin: 0;
+  font-size: 12px;
+  color: #a5efffaa;
+}
+.ag-lab fieldset {
+  border: 1px solid rgb(0 191 255 / 0.2);
+  border-radius: 14px;
+  padding: 10px 12px 12px;
+  display: grid;
+  gap: 10px;
+}
+.ag-lab legend {
+  padding: 0 6px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #00bfff;
+}
+.ag-lab-range {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.ag-lab-range span {
+  display: flex;
+  justify-content: space-between;
+}
+.ag-lab-range output {
+  color: #00f0ff;
+  font-variant-numeric: tabular-nums;
+}
+.ag-lab input[type="range"] {
+  width: 100%;
+  accent-color: #00bfff;
+}
+.ag-lab-color {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.ag-lab-color input {
+  width: 34px;
+  height: 26px;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.ag-lab-color code {
+  color: #a5efff;
+}
+.ag-lab-seg {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ag-lab-seg button,
+.ag-lab-actions button,
+.ag-lab-outline,
+.ag-lab-replay {
+  border: 1px solid rgb(0 191 255 / 0.35);
+  background: rgb(0 191 255 / 0.06);
+  color: #e6f8ff;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font:
+    600 11px/1 "Exo 2",
+    sans-serif;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  text-transform: capitalize;
+}
+.ag-lab-seg button[aria-checked="true"] {
+  background: linear-gradient(180deg, #0a84ff, #0047d6);
+  border-color: #a5efff;
+}
+.ag-lab button:focus-visible {
+  outline: 2px solid #00f0ff;
+  outline-offset: 2px;
+}
+.ag-lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ag-lab pre {
+  font-size: 10px;
+  max-height: 220px;
+  overflow: auto;
+  color: #a5efff;
+}
+.ag-lab-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  align-content: start;
+}
+.ag-lab-panel {
+  position: relative;
+  border-radius: 22px;
+  border: 1px solid rgb(0 191 255 / 0.18);
+  background: rgb(3 7 17 / 0.7);
+  overflow: hidden;
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+}
+.ag-lab-panel h2 {
+  position: relative;
+  z-index: 5;
+  margin: 0;
+  padding: 12px 16px;
+  font:
+    600 11px/1 "Orbitron",
+    sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #a5efff;
+}
+.ag-lab-wide {
+  grid-column: 1 / -1;
+  min-height: 340px;
+}
+.ag-lab-stage {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.ag-lab-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ag-lab-glass-row {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+}
+.ag-lab-glass-card {
+  width: 240px;
+  padding: 22px;
+  border-radius: 22px;
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+.ag-lab-center {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: center;
+}
+.ag-lab-col {
+  flex-direction: column;
+}
+.ag-lab-holo {
+  width: 240px;
+  border-radius: 22px;
+  background: rgb(3 7 17 / 0.85);
+  border: 1px solid rgb(0 191 255 / 0.3);
+}
+.ag-lab-holo img {
+  display: block;
+  width: 100%;
+  height: 160px;
+  object-fit: contain;
+  background: #030711;
+}
+.ag-lab-holo div {
+  padding: 12px 14px;
+  display: grid;
+  gap: 2px;
+}
+.ag-lab-holo small {
+  color: #00f0ff;
+  letter-spacing: 0.2em;
+  font-size: 10px;
+}
+.ag-lab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgb(2 4 8 / 0.8);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+}
+.ag-lab-spot {
+  position: relative;
+  width: 240px;
+  padding: 26px;
+  border-radius: 18px;
+  border: 1px solid rgb(0 191 255 / 0.25);
+  text-align: center;
+  font-size: 13px;
+}
+.ag-lab-crystal {
+  width: min(280px, 100%);
+}
+.ag-lab-particles {
+  position: relative;
+  width: 100%;
+}
+.ag-lab-particles img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.ag-lab-particles .ag-particle-logo {
+  inset: -10% -4%;
+  width: 108%;
+  height: 120%;
+}
+.ag-lab-replay {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  z-index: 5;
+}
+.ag-lab-reveal {
+  max-width: 260px;
+  text-align: center;
+  font:
+    600 15px/1.5 "Orbitron",
+    sans-serif;
+}
+@media (max-width: 860px) {
+  .ag-lab {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+  .ag-lab-controls {
+    position: static;
+    max-height: none;
+  }
+}
+.ag-lab-glass-card--crystal {
+  color: #021028;
+  text-shadow: 0 1px 0 rgb(255 255 255 / 0.35);
+}
