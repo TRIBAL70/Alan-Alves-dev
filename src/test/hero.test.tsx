@@ -53,7 +53,7 @@ describe("Hero (TRIBAL)", () => {
 
     expect(text.match(/EU AUTOMATIZO/g)).toHaveLength(1);
     expect(text.match(/Não criamos apenas sites/g)).toHaveLength(1);
-    expect(text.match(/Transformamos ideias em experiências digitais/g)).toHaveLength(1);
+    expect(text.match(/Transformamos ideias em robôs de WhatsApp/g)).toHaveLength(1);
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
     expect(screen.getByRole("heading", { level: 1, name: "Alan Alves" })).toBeInTheDocument();
   });
@@ -61,7 +61,7 @@ describe("Hero (TRIBAL)", () => {
   it("mantém os links e botões do cabeçalho", () => {
     render(<HeroSection />);
 
-    expect(screen.getByRole("link", { name: /EXPLORAR MEUS PROJETOS/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Explorar meus projetos/ })).toHaveAttribute(
       "href",
       "#projetos",
     );
@@ -70,9 +70,7 @@ describe("Hero (TRIBAL)", () => {
     );
     expect(screen.getByRole("link", { name: "Instagram" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "LinkedIn" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sites" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Sistemas" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Automação IA" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /animação/ })).toBeInTheDocument();
   });
 
   it("usa no palco apenas o recorte do TRIBAL, sem o vídeo com textos gravados", () => {

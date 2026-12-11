@@ -1,31 +1,38 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { ArrowUpRight, Instagram, Linkedin, Pause, Play } from "lucide-react";
+import { Instagram, Linkedin, Pause, Play } from "lucide-react";
 import "./tribal-hero.css";
 import { useQuality } from "@/glass";
 import { CodeRain } from "./effects/CodeRain";
-import { EncryptedText } from "./effects/EncryptedText";
 import { StageFx } from "./effects/StageFx";
 
 /**
- * HERO V3 — duas regiões independentes (texto 52% / palco 48%) em CSS Grid.
+ * HERO — composição do vídeo de referência "cabecario, com o Tribal verdadeiro…":
+ * EU AUTOMATIZO. digitado, letreiro Alan Alves, três linhas de texto, dois botões e o
+ * TRIBAL no laboratório à direita.
  *
- * Por que foi reconstruído: o fundo anterior era um vídeo 1920×1080 que já trazia
- * "EU AUTOMATIZO.", o letreiro "Alan Alves" e um parágrafo gravados nos pixels.
- * Os textos reais em HTML ficavam por cima desse vídeo (object-fit: cover), então
- * cada resolução mostrava textos duplicados e sobrepostos aos botões.
- * Agora o palco usa apenas o recorte do TRIBAL desse mesmo vídeo (sem textos gravados)
- * e todo texto existe uma única vez, no HTML.
+ * Os vídeos originais trazem esses textos gravados nos pixels; usados como fundo, eles
+ * duplicavam o HTML e ficavam sob os botões. Aqui o palco usa só o recorte do TRIBAL
+ * (sem textos) e cada texto existe uma única vez, em HTML real.
  */
-
-const scenes = [
-  { id: "sites", label: "Sites", hud: "SITES", status: "Interfaces premium" },
-  { id: "systems", label: "Sistemas", hud: "SISTEMAS", status: "Dados sincronizados" },
-  { id: "ai", label: "Automação IA", hud: "AUTOMAÇÃO IA", status: "Robôs ativos 24/7" },
-] as const;
 
 const CONTACT_URL =
   "https://wa.me/5551999938323?text=Ol%C3%A1%20Alan!%20Vi%20seu%20site%20e%20quero%20criar%20meu%20projeto.";
+
+const LEAD = [
+  "Não criamos apenas sites.",
+  "Transformamos ideias em robôs de WhatsApp",
+  "que vendem 24 horas por dia.",
+];
+
+// Trechos de código decorativos do canto inferior esquerdo, como no vídeo.
+const CODE = [
+  "const dev = new Developer();",
+  "dev.automatizar(whatsapp, { horas: 24 });",
+  "explorar_tool(projetos);",
+  "document.querySelectorAll('.projeto');",
+  "requestAnimationFrame(render);",
+];
 
 const socials = [
   {
@@ -40,16 +47,7 @@ const socials = [
   },
 ];
 
-function WhatsIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" />
-    </svg>
-  );
-}
-
-/** Atraso escalonado da animação de entrada de cada bloco de texto. */
-const step = (i: number) => ({ "--i": i }) as CSSProperties;
+const delay = (seconds: number) => ({ "--d": `${seconds}s` }) as CSSProperties;
 
 /** Glowing Effect: o brilho do botão acompanha o cursor (só variáveis CSS, sem mover nada). */
 function trackGlow(e: PointerEvent<HTMLElement>) {
@@ -63,38 +61,11 @@ function trackGlow(e: PointerEvent<HTMLElement>) {
 export function HeroSection() {
   const heroRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const [sceneIndex, setSceneIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [visible, setVisible] = useState(false);
   const { profile } = useQuality();
-  const scene = scenes[sceneIndex] ?? scenes[0];
   const motion = playing && !reducedMotion && visible;
-
-  // Parallax suave apenas nas camadas decorativas (painéis e halo). Textos, botões e o
-  // TRIBAL não se movem.
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (
-      !hero ||
-      !profile.pointerFx ||
-      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
-    )
-      return;
-    let raf = 0;
-    const move = (e: globalThis.PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        hero.style.setProperty("--tx-px", ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
-        hero.style.setProperty("--tx-py", ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
-      });
-    };
-    hero.addEventListener("pointermove", move, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      hero.removeEventListener("pointermove", move);
-    };
-  }, [profile.pointerFx]);
 
   // Movimento reduzido + pausa automática fora da tela ou com a aba oculta.
   useEffect(() => {
@@ -126,15 +97,6 @@ export function HeroSection() {
     };
   }, []);
 
-  // Cenas: alternam a luz do palco e o painel holográfico.
-  useEffect(() => {
-    if (!motion) return;
-    const timer = window.setInterval(() => {
-      setSceneIndex((index) => (index + 1) % scenes.length);
-    }, 5200);
-    return () => window.clearInterval(timer);
-  }, [motion]);
-
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
@@ -142,12 +104,13 @@ export function HeroSection() {
     else video.pause();
   }, [motion]);
 
+  let word = 0;
+
   return (
     <section
       ref={heroRef}
       id="inicio"
       className="tx-hero"
-      data-scene={scene.id}
       data-motion={motion ? "playing" : "paused"}
       aria-label="Apresentação"
     >
@@ -155,60 +118,72 @@ export function HeroSection() {
         <div className="tx-hero__aura" />
         {profile.ambient && <CodeRain running={motion} maxDpr={profile.maxDpr} />}
         <div className="tx-hero__read" />
+        <div className="tx-code">
+          {CODE.map((line, i) => (
+            <span key={line} style={delay(2.3 + i * 0.35)}>
+              {line}
+            </span>
+          ))}
+        </div>
+        <svg className="tx-circuit" viewBox="0 0 520 90" preserveAspectRatio="none">
+          <path d="M0 30 H150 L170 14 H320" />
+          <path d="M40 58 H220 L240 44 H420 L436 30 H520" />
+          <path d="M120 82 H300 L318 68 H470" />
+          <circle cx="320" cy="14" r="4" />
+          <circle cx="420" cy="44" r="4" />
+          <circle cx="470" cy="68" r="4" />
+          <circle cx="150" cy="30" r="3" />
+          <path className="tx-circuit__run" d="M40 58 H220 L240 44 H420 L436 30 H520" />
+        </svg>
       </div>
 
       <div className="tx-hero__inner">
         <div className="tx-hero__copy">
-          <p className="tx-status tx-in" style={step(0)}>
-            <span className="tx-status__dot" aria-hidden="true" />
-            <EncryptedText text="EU AUTOMATIZO." active={motion && profile.ambient} />
+          <p className="tx-kicker">
+            <span className="tx-kicker__text">EU AUTOMATIZO.</span>
+            <span className="tx-kicker__caret" aria-hidden="true" />
           </p>
 
-          <h1 className="tx-title tx-in" style={step(1)}>
+          <h1 className="tx-title">
             <img
-              src="/assets/alan-alves-letreiro-hero.webp"
+              src="/assets/alan-alves-titulo.webp"
               alt="Alan Alves"
-              width={1096}
-              height={274}
+              width={979}
+              height={240}
               decoding="async"
               fetchPriority="high"
             />
             <span className="tx-title__sheen" aria-hidden="true" />
           </h1>
 
-          <p className="tx-role tx-in" style={step(2)}>
-            Web Developer &amp; AI Automation
+          <p className="tx-lead">
+            {LEAD.map((line) => (
+              <span key={line} className="tx-lead__line">
+                {line.split(" ").map((w, i) => (
+                  <span key={`${w}-${i}`} className="tx-w" style={delay(1.15 + word++ * 0.055)}>
+                    {w}{" "}
+                  </span>
+                ))}
+              </span>
+            ))}
           </p>
 
-          <p className="tx-tagline tx-in" style={step(3)}>
-            Não criamos apenas sites.{" "}
-            <strong>Transformamos ideias em experiências digitais.</strong>
-          </p>
-
-          <p className="tx-desc tx-in" style={step(4)}>
-            Desenvolvedor web e especialista em automação e inteligência artificial. Crio sites,
-            sistemas e robôs de WhatsApp que atendem, vendem e agendam por você — 24 horas por dia.
-          </p>
-
-          <div className="tx-actions tx-in" style={step(5)} onPointerMove={trackGlow}>
-            <Link to="/" hash="projetos" className="tx-btn tx-btn--primary">
-              <span>EXPLORAR MEUS PROJETOS</span>
-              <ArrowUpRight className="tx-btn__icon" aria-hidden="true" />
-            </Link>
+          <div className="tx-actions" onPointerMove={trackGlow}>
             <a
               href={CONTACT_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="tx-btn tx-btn--ghost"
+              className="tx-btn tx-btn--primary"
             >
-              <WhatsIcon className="tx-btn__icon" />
-              <span>CRIAR MEU PROJETO</span>
+              CRIAR MEU PROJETO
             </a>
+            <Link to="/" hash="projetos" className="tx-btn tx-btn--ghost">
+              Explorar meus projetos
+            </Link>
           </div>
 
-          <div className="tx-social tx-in" style={step(6)}>
-            <span className="tx-social__label">SIGA-ME</span>
-            <span className="tx-social__line" aria-hidden="true" />
+          <div className="tx-social">
+            <span className="tx-social__label">Siga-me</span>
             {socials.map(({ href, Icon, label }) => (
               <a
                 key={label}
@@ -223,129 +198,66 @@ export function HeroSection() {
             ))}
           </div>
         </div>
+      </div>
 
-        <div className="tx-stage">
-          <div
-            className="tx-stage__visual"
-            role="img"
-            aria-label="TRIBAL, personagem de Alan Alves, com armadura, capa e o símbolo T luminoso sobre uma plataforma holográfica"
-          >
-            <div className="tx-stage__halo" aria-hidden="true" />
-            <div className="tx-scene" aria-hidden="true">
-              <video
-                ref={videoRef}
-                className="tx-scene__video"
-                src="/assets/tribal-palco.mp4"
-                poster="/assets/tribal-palco-poster.webp"
-                muted
-                loop
-                playsInline
-                preload="auto"
-                disablePictureInPicture
+      <div className="tx-stage">
+        <div
+          className="tx-stage__visual"
+          role="img"
+          aria-label="TRIBAL, personagem de Alan Alves, com armadura, capa e o símbolo T luminoso sobre uma plataforma holográfica"
+        >
+          <div className="tx-stage__halo" aria-hidden="true" />
+          <div className="tx-scene" aria-hidden="true">
+            <video
+              ref={videoRef}
+              className="tx-scene__video"
+              src="/assets/tribal-palco.mp4"
+              poster="/assets/tribal-palco-poster.webp"
+              muted
+              loop
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+            />
+            <span className="tx-chest" />
+            <span className="tx-platform">
+              <i />
+              <i />
+              <i />
+            </span>
+            <svg className="tx-arcs" viewBox="0 0 960 1080" preserveAspectRatio="none">
+              <polyline
+                className="tx-arc tx-arc--1"
+                points="438,300 458,332 446,346 472,378 461,392 486,430"
               />
-              <span className="tx-scene__tint" />
-              <span className="tx-chest" />
-              <span className="tx-platform">
-                <i />
-                <i />
-                <i />
-              </span>
-              <svg className="tx-arcs" viewBox="0 0 840 1080" preserveAspectRatio="none">
-                <polyline
-                  className="tx-arc tx-arc--1"
-                  points="318,300 338,332 326,346 352,378 341,392 366,430"
-                />
-                <polyline
-                  className="tx-arc tx-arc--2"
-                  points="706,520 690,552 704,566 684,602 698,618 676,662"
-                />
-                <polyline
-                  className="tx-arc tx-arc--3"
-                  points="214,968 250,952 262,972 298,950 316,966 350,948"
-                />
-              </svg>
-            </div>
-            <svg
-              className="tx-beams"
-              viewBox="0 0 600 800"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path className="tx-beam" d="M-20 120 C 160 210, 250 420, 330 740" />
-              <path className="tx-beam tx-beam--2" d="M620 90 C 470 230, 400 470, 350 745" />
-              <path className="tx-beam tx-beam--3" d="M-30 520 C 120 600, 230 700, 320 752" />
-              <path className="tx-beam tx-beam--4" d="M630 470 C 520 560, 430 680, 360 752" />
+              <polyline
+                className="tx-arc tx-arc--2"
+                points="826,520 810,552 824,566 804,602 818,618 796,662"
+              />
+              <polyline
+                className="tx-arc tx-arc--3"
+                points="334,968 370,952 382,972 418,950 436,966 470,948"
+              />
             </svg>
-            <span className="tx-spot" aria-hidden="true" />
             {profile.particles > 0 && (
               <StageFx running={motion} density={profile.particles} maxDpr={profile.maxDpr} />
             )}
-
-            <div className="tx-holo tx-holo--a" aria-hidden="true">
-              <div className="tx-holo__card">
-                <span className="tx-holo__k">MODO ATIVO</span>
-                <span key={scene.id} className="tx-holo__v">
-                  {scene.hud}
-                </span>
-                <span className="tx-holo__bars">
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              </div>
-            </div>
-            <div className="tx-holo tx-holo--b" aria-hidden="true">
-              <div className="tx-holo__card">
-                <span className="tx-holo__k">
-                  <b className="tx-holo__live" /> ONLINE · 24/7
-                </span>
-                <span key={scene.id} className="tx-holo__v">
-                  {scene.status}
-                </span>
-                <svg className="tx-holo__line" viewBox="0 0 120 28" preserveAspectRatio="none">
-                  <path d="M0 22 L14 17 L26 19 L38 10 L52 14 L66 7 L80 12 L94 5 L108 9 L120 3" />
-                </svg>
-              </div>
-            </div>
-          </div>
-
-          <div className="tx-console" role="group" aria-label="Cenas do cabeçalho">
-            <span className="tx-console__label" aria-hidden="true">
-              CENA
-            </span>
-            {scenes.map(({ id, label }, index) => (
-              <button
-                key={id}
-                type="button"
-                aria-pressed={index === sceneIndex}
-                onClick={() => {
-                  setPlaying(false);
-                  setSceneIndex(index);
-                }}
-              >
-                {label}
-              </button>
-            ))}
-            {!reducedMotion && (
-              <button
-                type="button"
-                className="tx-console__toggle"
-                aria-label={playing ? "Pausar animação" : "Reproduzir animação"}
-                onClick={() => setPlaying((active) => !active)}
-              >
-                {playing ? (
-                  <Pause size={16} aria-hidden="true" />
-                ) : (
-                  <Play size={16} aria-hidden="true" />
-                )}
-              </button>
-            )}
           </div>
         </div>
+        {!reducedMotion && (
+          <button
+            type="button"
+            className="tx-pause"
+            aria-label={playing ? "Pausar animação" : "Reproduzir animação"}
+            onClick={() => setPlaying((active) => !active)}
+          >
+            {playing ? (
+              <Pause size={14} aria-hidden="true" />
+            ) : (
+              <Play size={14} aria-hidden="true" />
+            )}
+          </button>
+        )}
       </div>
     </section>
   );

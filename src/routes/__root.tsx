@@ -105,7 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: "/assets/sky.css" },
       { rel: "stylesheet", href: "/assets/alan-header-v2.css" },
       { rel: "stylesheet", href: heroV3Css },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Exo+2:wght@400;500;600;700&display=swap" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Exo+2:wght@400;500;600;700&family=Open+Sans:wght@500;600;700&display=swap" },
       { rel: "icon", href: "/assets/sky-ia-launch.svg?v=20261114b", type: "image/svg+xml" },
       { rel: "manifest", href: "/manifest.webmanifest" },
     ],
