@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Instagram, Linkedin, Pause, Play } from "lucide-react";
 import "./hero-scenes.css";
-import { CinematicReveal, useQuality } from "@/glass";
+import { useQuality } from "@/glass";
 
 const scenes = [
   { id: "sites", label: "Sites" },
@@ -143,12 +143,6 @@ export function HeroSection() {
 
           <h1 className="sr-only">Alan Alves</h1>
 
-          <div className="aan-enter ag-hero-tagline" style={{ animationDelay: ".32s" }}>
-            <CinematicReveal as="span" mode="light" style={{ animationDelay: "1.2s" }}>
-              Não criamos apenas sites.{" "}
-              <strong>Transformamos ideias em experiências digitais.</strong>
-            </CinematicReveal>
-          </div>
 
           <p
             className="aan-enter mt-5 max-w-xl text-base leading-relaxed text-aan-white/85 sm:text-lg"
