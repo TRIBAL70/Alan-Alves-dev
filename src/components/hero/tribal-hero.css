@@ -1,0 +1,1108 @@
+/* =====================================================================
+ * HERO V3 — TRIBAL (escopo .tx-*). Substitui hero-scenes.css.
+ * Regras de ouro:
+ *  - Layout em CSS Grid (52% / 48%); cada bloco tem o próprio espaço.
+ *  - Nenhuma margem negativa, nenhum position:absolute em textos ou botões.
+ *  - Animações só usam opacity/transform/filter: nunca mudam tamanho ou posição
+ *    dos elementos principais. Efeitos decorativos têm pointer-events: none.
+ * ===================================================================== */
+
+@property --tx-ang {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.tx-hero {
+  --tx-nav: 64px;
+  --tx-bg: #020814;
+  --tx-ink: #eaf6ff;
+  --tx-muted: #a6bad0;
+  --tx-cyan: #22d3ff;
+  --tx-online: #2bff9a;
+  --scene-rgb: 34 189 255;
+  --tx-px: 0;
+  --tx-py: 0;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  padding-top: var(--tx-nav);
+  background: var(--tx-bg);
+  color: var(--tx-ink);
+  font-family: "Exo 2", system-ui, sans-serif;
+}
+.tx-hero[data-scene="systems"] {
+  --scene-rgb: 98 135 255;
+}
+.tx-hero[data-scene="ai"] {
+  --scene-rgb: 84 234 255;
+}
+
+/* ---------------------------- fundo ---------------------------------- */
+.tx-hero__backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.tx-hero__aura {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 42% 58% at 74% 50%, rgb(0 120 230 / 0.2), transparent 72%),
+    radial-gradient(ellipse 36% 22% at 74% 92%, rgb(0 150 255 / 0.14), transparent 78%),
+    linear-gradient(180deg, #020814 0%, #031126 58%, #020814 100%);
+}
+.tx-rain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.55;
+  /* Some atrás da navbar e perto do fim do hero. */
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 calc(var(--tx-nav) + 40px),
+    rgb(0 0 0 / 0.7) 55%,
+    transparent 96%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0,
+    #000 calc(var(--tx-nav) + 40px),
+    rgb(0 0 0 / 0.7) 55%,
+    transparent 96%
+  );
+}
+/* Gradiente de leitura: escurece a região dos textos sem apagar o cenário. */
+.tx-hero__read {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgb(2 8 20 / 0.94) 0%,
+    rgb(2 8 20 / 0.86) 30%,
+    rgb(2 8 20 / 0.5) 46%,
+    rgb(2 8 20 / 0.08) 60%,
+    transparent 70%
+  );
+}
+
+/* ---------------------------- grade ---------------------------------- */
+.tx-hero__inner {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 28px;
+  width: 100%;
+  max-width: 1440px;
+  margin-inline: auto;
+  padding: 28px 20px 36px;
+}
+@media (min-width: 1024px) {
+  .tx-hero__inner {
+    grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
+    align-items: center;
+    column-gap: clamp(16px, 2.2vw, 40px);
+    min-height: calc(100svh - var(--tx-nav));
+    padding: clamp(18px, 4vh, 56px) clamp(28px, 4.4vw, 80px) clamp(22px, 4.6vh, 60px);
+  }
+}
+
+/* ---------------------------- texto ---------------------------------- */
+.tx-hero__copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 660px;
+}
+.tx-hero__copy > * {
+  margin: 0;
+  max-width: 100%;
+}
+
+/* 1. Indicador verde + EU AUTOMATIZO. */
+.tx-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 18px 8px 13px;
+  border: 1px solid rgb(43 255 154 / 0.28);
+  border-radius: 999px;
+  background: rgb(3 18 30 / 0.62);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font:
+    700 clamp(12px, 1.02vw, 15px) / 1.2 "Orbitron",
+    sans-serif;
+  letter-spacing: 0.2em;
+  color: #c9f6ff;
+  text-shadow: 0 0 12px rgb(34 211 255 / 0.35);
+}
+.tx-status__dot {
+  position: relative;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--tx-online);
+  box-shadow: 0 0 10px rgb(43 255 154 / 0.85);
+}
+.tx-status__dot::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid rgb(43 255 154 / 0.6);
+  animation: tx-ping 2.2s ease-out infinite;
+}
+.tx-crypt {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.tx-crypt__base {
+  color: transparent;
+  text-shadow: none;
+}
+.tx-crypt__live {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.tx-crypt__live::before {
+  content: attr(data-text);
+}
+
+/* 2. Título ALAN ALVES (letreiro cromado original, com transparência real). */
+.tx-title {
+  position: relative;
+  width: clamp(280px, 35vw, 600px);
+  margin-top: clamp(10px, 1.8vh, 18px);
+  line-height: 0;
+}
+.tx-title img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 8px 22px rgb(0 80 190 / 0.35));
+}
+.tx-title__sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  -webkit-mask: url("/assets/alan-alves-letreiro-hero.webp") center / 100% 100% no-repeat;
+  mask: url("/assets/alan-alves-letreiro-hero.webp") center / 100% 100% no-repeat;
+  background: linear-gradient(
+      105deg,
+      transparent 38%,
+      rgb(255 255 255 / 0.7) 47%,
+      rgb(140 240 255 / 0.45) 52%,
+      transparent 61%
+    ) -150%
+    0 / 55% 100% no-repeat;
+  mix-blend-mode: screen;
+  animation: tx-sheen 8s ease-in-out 2.6s infinite;
+}
+
+/* 3. WEB DEVELOPER & AI AUTOMATION */
+.tx-role {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: clamp(6px, 1vh, 10px);
+  font:
+    600 clamp(11px, 0.9vw, 14px) / 1.4 "Orbitron",
+    sans-serif;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #8fdcff;
+}
+.tx-role::before {
+  content: "";
+  flex: none;
+  width: 30px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--tx-cyan));
+}
+
+/* 4. Mensagem */
+.tx-tagline {
+  margin-top: clamp(14px, 2.6vh, 26px);
+  font:
+    500 clamp(17px, 1.42vw, 22px) / 1.42 "Exo 2",
+    sans-serif;
+  color: #d5e4f3;
+}
+.tx-tagline strong {
+  display: block;
+  font-weight: 700;
+  font-size: 1.1em;
+  background: linear-gradient(90deg, #ffffff 0%, #c8f1ff 55%, #5fdcff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 5. Descrição */
+.tx-desc {
+  margin-top: clamp(10px, 1.8vh, 16px);
+  max-width: 35em;
+  font:
+    400 clamp(15px, 1.08vw, 17px) / 1.65 "Exo 2",
+    sans-serif;
+  color: var(--tx-muted);
+}
+
+/* 6–7. Botões */
+.tx-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: clamp(20px, 3.4vh, 32px);
+}
+.tx-btn {
+  --mx: 50%;
+  --my: 50%;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: 999px;
+  overflow: hidden;
+  font:
+    700 13px / 1 "Orbitron",
+    sans-serif;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+.tx-btn__icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+/* Glowing Effect: luz suave que segue o cursor, só no hover. */
+.tx-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(
+    140px circle at var(--mx) var(--my),
+    rgb(255 255 255 / 0.18),
+    transparent 70%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.tx-btn:hover::after,
+.tx-btn:focus-visible::after {
+  opacity: 1;
+}
+.tx-btn:hover {
+  transform: translateY(-2px);
+}
+.tx-btn:active {
+  transform: translateY(0) scale(0.98);
+}
+.tx-btn:focus-visible {
+  outline: 2px solid #9ff1ff;
+  outline-offset: 3px;
+}
+.tx-btn--primary {
+  color: #fff;
+  background: linear-gradient(100deg, #0a5cc0 0%, #0c86e0 55%, #12a6f2 100%);
+  border: 1px solid rgb(150 225 255 / 0.5);
+  box-shadow:
+    0 10px 26px -14px rgb(0 150 255 / 0.75),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+.tx-btn--primary:hover {
+  border-color: rgb(190 240 255 / 0.85);
+  box-shadow:
+    0 14px 30px -14px rgb(0 170 255 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.3);
+}
+/* Moving Border: borda cônica que gira dentro da própria borda do botão. */
+.tx-btn--ghost {
+  color: #a6ecff;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#051223, #051223) padding-box,
+    conic-gradient(
+        from var(--tx-ang),
+        rgb(34 211 255 / 0.22) 0deg,
+        rgb(34 211 255 / 0.22) 220deg,
+        #22d3ff 290deg,
+        #d2f7ff 310deg,
+        rgb(34 211 255 / 0.22) 350deg
+      )
+      border-box;
+  animation: tx-spin 5s linear infinite;
+}
+.tx-btn--ghost:hover {
+  color: #fff;
+  box-shadow: 0 0 22px -6px rgb(34 211 255 / 0.55);
+}
+.tx-btn--ghost .tx-btn__icon {
+  width: 22px;
+  height: 22px;
+  color: #4ef08f;
+}
+
+/* 8. Redes sociais */
+.tx-social {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: clamp(18px, 3vh, 28px);
+}
+.tx-social__label {
+  font:
+    600 12px / 1 "Orbitron",
+    sans-serif;
+  letter-spacing: 0.3em;
+  color: #7f9bb8;
+}
+.tx-social__line {
+  width: 34px;
+  height: 1px;
+  background: rgb(127 155 184 / 0.4);
+}
+.tx-social__link {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgb(34 211 255 / 0.35);
+  background: rgb(4 16 30 / 0.55);
+  color: #bfefff;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    color 0.25s ease;
+}
+.tx-social__link:hover,
+.tx-social__link:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--tx-cyan);
+  color: #fff;
+  box-shadow: 0 0 18px rgb(34 211 255 / 0.35);
+}
+.tx-social__link:focus-visible {
+  outline: 2px solid #9ff1ff;
+  outline-offset: 3px;
+}
+.tx-social__icon {
+  width: 19px;
+  height: 19px;
+}
+
+/* ---------------------------- palco ---------------------------------- */
+.tx-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  /* Reserva a faixa direita usada pelos botões flutuantes (Sky IA e WhatsApp) em telas
+     até ~1600px, para o console de cenas nunca ficar embaixo deles. */
+  .tx-stage {
+    padding-inline-end: clamp(0px, calc((1600px - 100vw) * 0.25), 80px);
+  }
+}
+.tx-stage__visual {
+  position: relative;
+  width: 100%;
+  height: clamp(380px, calc(100svh - var(--tx-nav) - 132px), 860px);
+}
+.tx-stage__halo {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(92%, 640px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: calc(-50% + var(--tx-px) * 8px) calc(-50% + var(--tx-py) * 6px);
+  background: radial-gradient(
+    circle,
+    rgb(var(--scene-rgb) / 0.32) 0%,
+    rgb(var(--scene-rgb) / 0.1) 42%,
+    transparent 70%
+  );
+  transition: background 1.2s ease;
+  pointer-events: none;
+}
+
+/* Recorte do vídeo original: 840×1080, apenas o TRIBAL e o laboratório. */
+.tx-scene {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 840 / 1080;
+  /* O TRIBAL está a ~59% da largura do recorte: centraliza o personagem, não o vídeo. */
+  transform: translateX(-59%);
+  -webkit-mask-image:
+    linear-gradient(90deg, transparent 0%, #000 16%, #000 86%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 12%, #000 93%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(90deg, transparent 0%, #000 16%, #000 86%, transparent 100%),
+    linear-gradient(180deg, transparent 0%, #000 12%, #000 93%, transparent 100%);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+.tx-scene__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #030b19;
+}
+.tx-scene__tint {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 60% 45% at 60% 42%,
+    rgb(var(--scene-rgb) / 0.14),
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+  transition: background 1.2s ease;
+}
+
+/* Pulsação energética no símbolo T do peito (posição medida no vídeo). */
+.tx-chest {
+  position: absolute;
+  left: 61.4%;
+  top: 34.8%;
+  width: 17%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(
+    circle,
+    rgb(210 250 255 / 0.55) 0%,
+    rgb(34 211 255 / 0.38) 20%,
+    rgb(20 130 255 / 0.12) 46%,
+    transparent 68%
+  );
+  mix-blend-mode: screen;
+  animation: tx-chest 2.8s ease-in-out infinite;
+}
+.tx-chest::after {
+  content: "";
+  position: absolute;
+  inset: 22%;
+  border-radius: 50%;
+  border: 1.5px solid rgb(160 240 255 / 0.7);
+  animation: tx-chest-ring 2.8s ease-out infinite;
+}
+
+/* Ondas luminosas na plataforma. */
+.tx-platform {
+  position: absolute;
+  left: 57.1%;
+  top: 90.6%;
+  width: 74%;
+  aspect-ratio: 4.6;
+  translate: -50% -50%;
+  mix-blend-mode: screen;
+}
+.tx-platform i {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgb(var(--scene-rgb) / 0.85);
+  box-shadow:
+    0 0 14px rgb(var(--scene-rgb) / 0.5),
+    inset 0 0 12px rgb(var(--scene-rgb) / 0.3);
+  opacity: 0;
+  animation: tx-wave 3.9s ease-out infinite;
+}
+.tx-platform i:nth-child(2) {
+  animation-delay: 1.3s;
+}
+.tx-platform i:nth-child(3) {
+  animation-delay: 2.6s;
+}
+
+/* Raios elétricos azuis discretos. */
+.tx-arcs {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tx-arc {
+  fill: none;
+  stroke: #c9f6ff;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px #22d3ff) drop-shadow(0 0 10px rgb(0 140 255 / 0.8));
+  opacity: 0;
+  animation: tx-bolt 6.2s linear infinite;
+}
+.tx-arc--2 {
+  animation-duration: 7.4s;
+  animation-delay: 2.1s;
+}
+.tx-arc--3 {
+  animation-duration: 5.3s;
+  animation-delay: 3.4s;
+}
+
+/* Background Beams: feixes finos que convergem para a plataforma. */
+.tx-beams {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.75;
+}
+.tx-beam {
+  fill: none;
+  stroke: rgb(var(--scene-rgb) / 0.75);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-dasharray: 60 900;
+  stroke-dashoffset: 960;
+  filter: drop-shadow(0 0 4px rgb(var(--scene-rgb) / 0.9));
+  animation: tx-beam 6.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.tx-beam--2 {
+  animation-delay: 1.6s;
+  animation-duration: 7.2s;
+}
+.tx-beam--3 {
+  animation-delay: 3.1s;
+}
+.tx-beam--4 {
+  animation-delay: 4.4s;
+  animation-duration: 7.8s;
+}
+
+/* Spotlight: cone de luz vindo do alto sobre o TRIBAL. */
+.tx-spot {
+  position: absolute;
+  top: -6%;
+  left: 18%;
+  width: 64%;
+  height: 120%;
+  pointer-events: none;
+  transform-origin: 50% 0;
+  background: radial-gradient(
+    ellipse 34% 62% at 50% 0%,
+    rgb(200 244 255 / 0.2),
+    rgb(var(--scene-rgb) / 0.06) 55%,
+    transparent 75%
+  );
+  mix-blend-mode: screen;
+  animation:
+    tx-spot-in 2.2s ease 0.3s both,
+    tx-spot-sway 10s ease-in-out 2.5s infinite alternate;
+}
+
+.tx-stagefx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+/* Painéis holográficos (decorativos). */
+.tx-holo {
+  position: absolute;
+  z-index: 3;
+  width: clamp(132px, 11vw, 184px);
+  pointer-events: none;
+  translate: calc(var(--tx-px) * 10px) calc(var(--tx-py) * 7px);
+  animation: tx-float 7s ease-in-out infinite;
+}
+.tx-holo--a {
+  left: 0;
+  top: 10%;
+}
+.tx-holo--b {
+  right: 0;
+  top: 44%;
+  animation-delay: -3.5s;
+}
+.tx-holo__card {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px 11px;
+  border-radius: 10px;
+  border: 1px solid rgb(var(--scene-rgb) / 0.42);
+  background: linear-gradient(160deg, rgb(10 44 78 / 0.55), rgb(3 14 28 / 0.4));
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  box-shadow:
+    0 0 24px -8px rgb(var(--scene-rgb) / 0.55),
+    inset 0 0 18px rgb(var(--scene-rgb) / 0.1);
+  transform: perspective(700px) rotateY(16deg);
+  color: #d2f5ff;
+  font:
+    600 9px / 1.3 "Orbitron",
+    sans-serif;
+  letter-spacing: 0.16em;
+  transition:
+    border-color 1.2s ease,
+    box-shadow 1.2s ease;
+}
+.tx-holo--b .tx-holo__card {
+  transform: perspective(700px) rotateY(-16deg);
+}
+.tx-holo__k {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #6f96b8;
+}
+.tx-holo__v {
+  display: block;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #f1fcff;
+  text-shadow: 0 0 10px rgb(var(--scene-rgb) / 0.7);
+  transform-origin: 50% 100%;
+  animation: tx-flip 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.tx-holo--b .tx-holo__v {
+  font-family: "Exo 2", sans-serif;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+.tx-holo__live {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tx-online);
+  box-shadow: 0 0 8px var(--tx-online);
+}
+.tx-holo__bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 22px;
+}
+.tx-holo__bars i {
+  flex: 1;
+  height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, rgb(var(--scene-rgb) / 0.95), rgb(var(--scene-rgb) / 0.15));
+  transform-origin: bottom;
+  animation: tx-bar 2.4s ease-in-out infinite;
+}
+.tx-holo__bars i:nth-child(2) {
+  animation-delay: -0.4s;
+}
+.tx-holo__bars i:nth-child(3) {
+  animation-delay: -1.1s;
+}
+.tx-holo__bars i:nth-child(4) {
+  animation-delay: -0.7s;
+}
+.tx-holo__bars i:nth-child(5) {
+  animation-delay: -1.6s;
+}
+.tx-holo__bars i:nth-child(6) {
+  animation-delay: -0.2s;
+}
+.tx-holo__bars i:nth-child(7) {
+  animation-delay: -1.3s;
+}
+.tx-holo__line {
+  width: 100%;
+  height: 22px;
+  overflow: visible;
+}
+.tx-holo__line path {
+  fill: none;
+  stroke: rgb(var(--scene-rgb));
+  stroke-width: 1.5;
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  filter: drop-shadow(0 0 3px rgb(var(--scene-rgb)));
+  animation: tx-draw 4.5s ease-in-out infinite;
+}
+
+/* Console de cenas (botões reais, fora das camadas decorativas). */
+.tx-console {
+  position: relative;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 4px;
+  border-radius: 24px;
+  border: 1px solid rgb(var(--scene-rgb) / 0.3);
+  background: rgb(3 12 24 / 0.78);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  transition: border-color 1.2s ease;
+}
+.tx-console__label {
+  padding: 0 8px 0 12px;
+  font:
+    600 10px / 1 "Orbitron",
+    sans-serif;
+  letter-spacing: 0.24em;
+  color: #6c89a8;
+}
+.tx-console button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #b7cde3;
+  font:
+    600 13px / 1 "Exo 2",
+    sans-serif;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+.tx-console button:hover {
+  color: #fff;
+  background: rgb(255 255 255 / 0.05);
+}
+.tx-console button[aria-pressed="true"] {
+  color: #fff;
+  border-color: rgb(var(--scene-rgb) / 0.6);
+  background: rgb(var(--scene-rgb) / 0.14);
+}
+.tx-console button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.tx-console .tx-console__toggle {
+  width: 40px;
+  padding: 0;
+  color: #8fdcff;
+}
+
+/* ---------------------------- entrada -------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .tx-in {
+    animation: tx-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i, 0) * 90ms + 120ms);
+  }
+  .tx-stage__visual {
+    animation: tx-fade 1.4s ease 0.35s both;
+  }
+}
+
+/* Pausa (botão, fora da tela ou aba oculta): congela todos os loops do hero,
+   exceto as animações de entrada e a troca de palavra do painel, para que nenhum
+   texto fique invisível. */
+.tx-hero[data-motion="paused"] :not(.tx-in, .tx-stage__visual, .tx-holo__v),
+.tx-hero[data-motion="paused"] :not(.tx-in, .tx-stage__visual, .tx-holo__v)::before,
+.tx-hero[data-motion="paused"] :not(.tx-in, .tx-stage__visual, .tx-holo__v)::after {
+  animation-play-state: paused;
+}
+
+/* ---------------------------- keyframes ------------------------------ */
+@keyframes tx-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes tx-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes tx-ping {
+  0% {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes tx-sheen {
+  0% {
+    background-position: -150% 0;
+  }
+  38%,
+  100% {
+    background-position: 250% 0;
+  }
+}
+@keyframes tx-spin {
+  to {
+    --tx-ang: 360deg;
+  }
+}
+@keyframes tx-chest {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+}
+@keyframes tx-chest-ring {
+  0% {
+    opacity: 0.8;
+    transform: scale(0.5);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+@keyframes tx-wave {
+  0% {
+    opacity: 0;
+    transform: scale(0.52);
+  }
+  18% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.16);
+  }
+}
+@keyframes tx-bolt {
+  0%,
+  88%,
+  100% {
+    opacity: 0;
+  }
+  89% {
+    opacity: 0.95;
+  }
+  90.5% {
+    opacity: 0.25;
+  }
+  92% {
+    opacity: 0.85;
+  }
+  94% {
+    opacity: 0;
+  }
+}
+@keyframes tx-beam {
+  from {
+    stroke-dashoffset: 960;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes tx-spot-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6%) rotate(-12deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(-4deg);
+  }
+}
+@keyframes tx-spot-sway {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(4deg);
+  }
+}
+@keyframes tx-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+@keyframes tx-flip {
+  from {
+    opacity: 0;
+    transform: perspective(300px) rotateX(80deg);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes tx-bar {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@keyframes tx-draw {
+  0% {
+    stroke-dashoffset: 160;
+  }
+  55%,
+  80% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -160;
+  }
+}
+
+/* ---------------------------- responsivo ----------------------------- */
+@media (max-width: 1279px) {
+  .tx-console__label {
+    display: none;
+  }
+}
+@media (max-width: 1023px) {
+  .tx-hero__copy {
+    max-width: 640px;
+  }
+  .tx-title {
+    width: min(100%, 520px);
+  }
+  .tx-stage__visual {
+    height: min(108vw, 600px);
+  }
+  .tx-hero__read {
+    background: linear-gradient(
+      180deg,
+      rgb(2 8 20 / 0.9) 0%,
+      rgb(2 8 20 / 0.82) 40%,
+      rgb(2 8 20 / 0.2) 62%,
+      transparent 75%
+    );
+  }
+  .tx-holo {
+    width: 132px;
+  }
+  .tx-spot {
+    top: 0;
+    height: 100%;
+  }
+}
+@media (max-width: 639px) {
+  .tx-hero__inner {
+    padding: 22px 18px 30px;
+    row-gap: 24px;
+  }
+  .tx-status {
+    letter-spacing: 0.16em;
+  }
+  .tx-role {
+    gap: 10px;
+    letter-spacing: 0.18em;
+  }
+  .tx-role::before {
+    width: 20px;
+  }
+  .tx-actions {
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .tx-btn {
+    width: 100%;
+    padding: 0 18px;
+    font-size: 12px;
+  }
+  .tx-holo--b {
+    display: none;
+  }
+  .tx-holo--a {
+    top: 4%;
+    width: 120px;
+  }
+  .tx-console__label {
+    display: none;
+  }
+  .tx-console button {
+    padding: 0 12px;
+  }
+}
+@media (max-width: 359px) {
+  .tx-btn {
+    letter-spacing: 0.08em;
+  }
+  .tx-social {
+    gap: 10px;
+  }
+  .tx-social__line {
+    display: none;
+  }
+}
+
+/* ---------------------------- qualidade / acessibilidade ------------- */
+html[data-ag-quality="eco"] .tx-hero :is(.tx-beams, .tx-arcs, .tx-spot) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tx-hero *,
+  .tx-hero *::before,
+  .tx-hero *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .tx-hero :is(.tx-beams, .tx-arcs, .tx-platform) {
+    display: none;
+  }
+}
+html[data-ag-motion="reduced"] .tx-hero *,
+html[data-ag-motion="reduced"] .tx-hero *::before,
+html[data-ag-motion="reduced"] .tx-hero *::after {
+  animation: none !important;
+}

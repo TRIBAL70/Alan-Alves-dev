@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
 import { QualityInline } from "@/glass/components/QualitySwitcher";
 // Preserve original Alan Alves Dev site logo; only navigation/header styling comes from Alan Alves Digital.
 const icon = "/assets/a-sites-logo-3d.svg?v=20261102b";
@@ -71,11 +71,12 @@ export function NeonNav() {
     <header data-scrolled={scrolled} className="aan-nav ag-nav fixed inset-x-0 top-0 z-50 font-aan-sans text-aan-white">
       <div className={`ag-nav-shell${scrolled || open ? " ag-glass ag-glass--dark ag-refract" : ""}`}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
-        <Link to="/" hash="inicio" className="flex items-center gap-3">
+        <Link to="/" hash="inicio" className="flex min-w-0 items-center gap-3 lg:shrink-0">
           <img src={icon} alt="" width={52} height={52} className="size-10 rounded-lg [animation:aan-portal_3s_ease-in-out_infinite] shadow-[0_0_14px_var(--aan-cyan)]" />
           <span className="leading-tight">
-            <span className="block font-aan-display text-base font-bold tracking-wider">ALAN ALVES</span>
-            <span className="block text-[10px] tracking-[0.25em] text-aan-blue">WEB DEVELOPER • AI AUTOMATION</span>
+            <span className="block whitespace-nowrap font-aan-display text-base font-bold tracking-wider">ALAN ALVES</span>
+            {/* Entre 1024 e 1279px o menu completo ocupa a largura: o subtítulo sai para a marca não quebrar em várias linhas sobre o hero. */}
+            <span className="block text-[10px] tracking-[0.25em] text-aan-blue lg:whitespace-nowrap lg:max-xl:hidden">WEB DEVELOPER • AI AUTOMATION</span>
           </span>
         </Link>
         <nav aria-label="Navegação principal" className="ag-nav-links hidden items-center gap-0.5 xl:gap-1.5 lg:flex">
@@ -88,8 +89,10 @@ export function NeonNav() {
           ))}
         </nav>
         <a href={href} target="_blank" rel="noopener noreferrer"
-          className="aan-border aan-glow-hover group hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-5 py-2 font-aan-display text-xs font-bold tracking-wider text-aan-cyan sm:inline-flex">
-          VAMOS CONVERSAR <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          className="aan-border aan-glow-hover group hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-5 py-2 font-aan-display text-xs font-bold tracking-wider text-aan-cyan sm:inline-flex lg:max-xl:size-10 lg:max-xl:justify-center lg:max-xl:p-0">
+          <span className="lg:max-xl:sr-only">VAMOS CONVERSAR</span>
+          <MessageCircle className="hidden size-4 lg:max-xl:block" aria-hidden="true" />
+          <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 lg:max-xl:hidden" />
         </a>
         <button type="button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} className="grid size-10 place-items-center rounded-full text-aan-cyan lg:hidden" onClick={() => setOpen(!open)}>
           {open ? <X /> : <Menu />}
