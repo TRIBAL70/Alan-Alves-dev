@@ -1,56 +1,73 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Instagram, Linkedin, Pause, Play } from "lucide-react";
-import "./hero-scenes.css";
-import { CinematicReveal, useQuality } from "@/glass";
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { Instagram, Linkedin, Pause, Play } from "lucide-react";
+import "./tribal-hero.css";
+import { useQuality } from "@/glass";
+import { CodeRain } from "./effects/CodeRain";
+import { StageFx } from "./effects/StageFx";
 
-const scenes = [
-  { id: "sites", label: "Sites" },
-  { id: "systems", label: "Sistemas" },
-  { id: "ai", label: "Automação IA" },
-] as const;
+/**
+ * HERO — composição do vídeo de referência "cabecario, com o Tribal verdadeiro…":
+ * EU AUTOMATIZO. digitado, letreiro Alan Alves, três linhas de texto, dois botões e o
+ * TRIBAL no laboratório à direita.
+ *
+ * Os vídeos originais trazem esses textos gravados nos pixels; usados como fundo, eles
+ * duplicavam o HTML e ficavam sob os botões. Aqui o palco usa só o recorte do TRIBAL
+ * (sem textos) e cada texto existe uma única vez, em HTML real.
+ */
 
-function WhatsIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden>
-      <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z" />
-    </svg>
-  );
+const CONTACT_URL =
+  "https://wa.me/5551999938323?text=Ol%C3%A1%20Alan!%20Vi%20seu%20site%20e%20quero%20criar%20meu%20projeto.";
+
+const LEAD = [
+  "Não criamos apenas sites.",
+  "Transformamos ideias em robôs de WhatsApp",
+  "que vendem 24 horas por dia.",
+];
+
+// Trechos de código decorativos do canto inferior esquerdo, como no vídeo.
+const CODE = [
+  "const dev = new Developer();",
+  "dev.automatizar(whatsapp, { horas: 24 });",
+  "explorar_tool(projetos);",
+  "document.querySelectorAll('.projeto');",
+  "requestAnimationFrame(render);",
+];
+
+const socials = [
+  {
+    href: "https://www.instagram.com/alan.alves.1?rpxt=MWJhMmxtZm1uMzIxdw==",
+    Icon: Instagram,
+    label: "Instagram",
+  },
+  {
+    href: "https://www.linkedin.com/in/alan-everton-alves?utm_source=share_via&utm_content=profile&utm_medium=member_android",
+    Icon: Linkedin,
+    label: "LinkedIn",
+  },
+];
+
+const delay = (seconds: number) => ({ "--d": `${seconds}s` }) as CSSProperties;
+
+/** Glowing Effect: o brilho do botão acompanha o cursor (só variáveis CSS, sem mover nada). */
+function trackGlow(e: PointerEvent<HTMLElement>) {
+  const btn = (e.target as HTMLElement).closest<HTMLElement>(".tx-btn");
+  if (!btn) return;
+  const r = btn.getBoundingClientRect();
+  btn.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  btn.style.setProperty("--my", `${e.clientY - r.top}px`);
 }
 
 export function HeroSection() {
   const heroRef = useRef<HTMLElement>(null);
-  const [sceneIndex, setSceneIndex] = useState(0);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [visible, setVisible] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
   const { profile } = useQuality();
+  const motion = playing && !reducedMotion && visible;
 
-  // Parallax suave pelo ponteiro (desktop) — só escreve variáveis CSS.
-  useEffect(() => {
-    const hero = heroRef.current;
-    if (
-      !hero ||
-      !profile.pointerFx ||
-      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
-    )
-      return;
-    let raf = 0;
-    const move = (e: PointerEvent) => {
-      cancelAnimationFrame(raf);
-      raf = requestAnimationFrame(() => {
-        hero.style.setProperty("--ag-px", ((e.clientX / window.innerWidth) * 2 - 1).toFixed(3));
-        hero.style.setProperty("--ag-py", ((e.clientY / window.innerHeight) * 2 - 1).toFixed(3));
-      });
-    };
-    hero.addEventListener("pointermove", move, { passive: true });
-    return () => {
-      cancelAnimationFrame(raf);
-      hero.removeEventListener("pointermove", move);
-    };
-  }, [profile.pointerFx]);
-
+  // Movimento reduzido + pausa automática fora da tela ou com a aba oculta.
   useEffect(() => {
     const hero = heroRef.current;
     if (!hero) return;
@@ -66,10 +83,10 @@ export function HeroSection() {
     const syncVisibility = () => setVisible(inViewport && !document.hidden);
     const observer = new IntersectionObserver(
       ([entry]) => {
-        inViewport = entry.isIntersecting;
+        inViewport = !!entry?.isIntersecting;
         syncVisibility();
       },
-      { threshold: 0.25 },
+      { threshold: 0.15 },
     );
     observer.observe(hero);
     document.addEventListener("visibilitychange", syncVisibility);
@@ -81,154 +98,163 @@ export function HeroSection() {
   }, []);
 
   useEffect(() => {
-    if (!playing || reducedMotion || !visible) return;
-    const timer = window.setInterval(() => {
-      setSceneIndex((index) => (index + 1) % scenes.length);
-    }, 5200);
-    return () => window.clearInterval(timer);
-  }, [playing, reducedMotion, visible]);
-
-  // O botão play/pause (e as pílulas de cena, que pausam) controlam o vídeo de fundo.
-  useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (playing && !reducedMotion && visible) {
-      void video.play().catch(() => {});
-    } else {
-      video.pause();
-    }
-  }, [playing, reducedMotion, visible]);
+    if (motion) void video.play().catch(() => {});
+    else video.pause();
+  }, [motion]);
 
-  const href =
-    "https://wa.me/5551999938323?text=Ol%C3%A1%20Alan!%20Vi%20seu%20site%20e%20quero%20criar%20meu%20projeto.";
-  const socials = [
-    {
-      href: "https://www.instagram.com/alan.alves.1?rpxt=MWJhMmxtZm1uMzIxdw==",
-      Icon: Instagram,
-      label: "Instagram",
-    },
-    {
-      href: "https://www.linkedin.com/in/alan-everton-alves?utm_source=share_via&utm_content=profile&utm_medium=member_android",
-      Icon: Linkedin,
-      label: "LinkedIn",
-    },
-  ];
+  let word = 0;
 
   return (
     <section
       ref={heroRef}
       id="inicio"
-      className="aan-hero aan-blue-hero aan-reference-hero aan-cinema relative min-h-screen overflow-hidden pt-16 font-aan-sans text-aan-white"
-      data-scene={scenes[sceneIndex].id}
-      data-motion={playing && !reducedMotion && visible ? "playing" : "paused"}
+      className="tx-hero"
+      data-motion={motion ? "playing" : "paused"}
+      aria-label="Apresentação"
     >
-      {/* Fundo único do hero: vídeo com chuva de código e o Tribal, atrás de todo o conteúdo */}
-      <video
-        ref={videoRef}
-        className="aan-hero-bg-video"
-        src="/assets/video-cabecalho-1080p.mp4"
-        muted
-        loop
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-      />
-
-      <div className="aan-reference-layout relative mx-auto grid w-full max-w-7xl items-center gap-7 px-4 pb-24 pt-8 lg:min-h-[730px] lg:grid-cols-[minmax(0,1.06fr)_minmax(0,.94fr)] lg:gap-10 lg:px-8 lg:pt-12">
-        <div className="aan-reference-copy relative z-10">
-          <p className="aan-enter aan-reference-slogan" style={{ animationDelay: ".12s" }}>
-            <span className="aan-status-dot aan-reference-green-dot" aria-hidden="true" />
-            EU AUTOMATIZO.
-          </p>
-
-          <h1 className="sr-only">Alan Alves</h1>
-
-          <div className="aan-enter ag-hero-tagline" style={{ animationDelay: ".32s" }}>
-            <CinematicReveal as="span" mode="light" style={{ animationDelay: "1.2s" }}>
-              Não criamos apenas sites.{" "}
-              <strong>Transformamos ideias em experiências digitais.</strong>
-            </CinematicReveal>
-          </div>
-
-          <p
-            className="aan-enter mt-5 max-w-xl text-base leading-relaxed text-aan-white/85 sm:text-lg"
-            style={{ animationDelay: ".4s" }}
-          >
-            Desenvolvedor web e especialista em automação e inteligência artificial. Crio sites,
-            sistemas e robôs de WhatsApp que atendem, vendem e agendam por você — 24 horas por dia.
-          </p>
-
-          <div
-            className="aan-enter mt-7 flex max-w-md flex-col gap-4"
-            style={{ animationDelay: ".55s" }}
-          >
-            <Link
-              to="/"
-              hash="projetos"
-              className="aan-btn inline-flex items-center justify-center gap-3 rounded-full px-8 py-4 font-aan-display text-sm font-bold tracking-wider sm:text-base"
-            >
-              EXPLORAR MEUS PROJETOS <ArrowUpRight className="size-5" />
-            </Link>
-            <a
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="aan-border aan-glow-hover inline-flex items-center justify-center gap-3 rounded-full px-8 py-4 font-aan-display text-sm font-bold tracking-wider text-aan-cyan sm:text-base"
-            >
-              <WhatsIcon className="size-6 [animation:aan-portal_2s_ease-in-out_infinite]" /> CRIAR
-              MEU PROJETO
-            </a>
-          </div>
-
-          {socials.length > 0 && (
-            <div
-              className="aan-enter mt-8 flex items-center gap-4"
-              style={{ animationDelay: ".7s" }}
-            >
-              <span className="font-aan-display text-sm tracking-[0.25em]">SIGA-ME</span>
-              {socials.map(({ href: h, Icon, label }) => (
-                <a
-                  key={label}
-                  href={h}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={label}
-                  className="aan-social-ring grid size-12 place-items-center rounded-full"
-                >
-                  <Icon className="size-5" />
-                </a>
-              ))}
-            </div>
-          )}
+      <div className="tx-hero__backdrop" aria-hidden="true">
+        <div className="tx-hero__aura" />
+        {profile.ambient && <CodeRain running={motion} maxDpr={profile.maxDpr} />}
+        <div className="tx-hero__read" />
+        <div className="tx-code">
+          {CODE.map((line, i) => (
+            <span key={line} style={delay(2.3 + i * 0.35)}>
+              {line}
+            </span>
+          ))}
         </div>
-
+        <svg className="tx-circuit" viewBox="0 0 520 90" preserveAspectRatio="none">
+          <path d="M0 30 H150 L170 14 H320" />
+          <path d="M40 58 H220 L240 44 H420 L436 30 H520" />
+          <path d="M120 82 H300 L318 68 H470" />
+          <circle cx="320" cy="14" r="4" />
+          <circle cx="420" cy="44" r="4" />
+          <circle cx="470" cy="68" r="4" />
+          <circle cx="150" cy="30" r="3" />
+          <path className="tx-circuit__run" d="M40 58 H220 L240 44 H420 L436 30 H520" />
+        </svg>
       </div>
 
-      <div className="aan-cinema-controls" role="group" aria-label="Cenas do cabeçalho">
-        {scenes.map(({ id, label }, index) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={index === sceneIndex}
-            onClick={() => {
-              setPlaying(false);
-              setSceneIndex(index);
-            }}
-          >
-            {label}
-          </button>
-        ))}
+      <div className="tx-hero__inner">
+        <div className="tx-hero__copy">
+          <p className="tx-kicker">
+            <span className="tx-kicker__text">EU AUTOMATIZO.</span>
+            <span className="tx-kicker__caret" aria-hidden="true" />
+          </p>
+
+          <h1 className="tx-title">
+            <img
+              src="/assets/alan-alves-titulo.webp"
+              alt="Alan Alves"
+              width={979}
+              height={240}
+              decoding="async"
+              fetchPriority="high"
+            />
+            <span className="tx-title__sheen" aria-hidden="true" />
+          </h1>
+
+          <p className="tx-lead">
+            {LEAD.map((line) => (
+              <span key={line} className="tx-lead__line">
+                {line.split(" ").map((w, i) => (
+                  <span key={`${w}-${i}`} className="tx-w" style={delay(1.15 + word++ * 0.055)}>
+                    {w}{" "}
+                  </span>
+                ))}
+              </span>
+            ))}
+          </p>
+
+          <div className="tx-actions" onPointerMove={trackGlow}>
+            <a
+              href={CONTACT_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tx-btn tx-btn--primary"
+            >
+              CRIAR MEU PROJETO
+            </a>
+            <Link to="/" hash="projetos" className="tx-btn tx-btn--ghost">
+              Explorar meus projetos
+            </Link>
+          </div>
+
+          <div className="tx-social">
+            <span className="tx-social__label">Siga-me</span>
+            {socials.map(({ href, Icon, label }) => (
+              <a
+                key={label}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="tx-social__link"
+              >
+                <Icon className="tx-social__icon" aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="tx-stage">
+        <div
+          className="tx-stage__visual"
+          role="img"
+          aria-label="TRIBAL, personagem de Alan Alves, com armadura, capa e o símbolo T luminoso sobre uma plataforma holográfica"
+        >
+          <div className="tx-stage__halo" aria-hidden="true" />
+          <div className="tx-scene" aria-hidden="true">
+            <video
+              ref={videoRef}
+              className="tx-scene__video"
+              src="/assets/tribal-palco.mp4"
+              poster="/assets/tribal-palco-poster.webp"
+              muted
+              loop
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+            />
+            <span className="tx-chest" />
+            <span className="tx-platform">
+              <i />
+              <i />
+              <i />
+            </span>
+            <svg className="tx-arcs" viewBox="0 0 960 1080" preserveAspectRatio="none">
+              <polyline
+                className="tx-arc tx-arc--1"
+                points="438,300 458,332 446,346 472,378 461,392 486,430"
+              />
+              <polyline
+                className="tx-arc tx-arc--2"
+                points="826,520 810,552 824,566 804,602 818,618 796,662"
+              />
+              <polyline
+                className="tx-arc tx-arc--3"
+                points="334,968 370,952 382,972 418,950 436,966 470,948"
+              />
+            </svg>
+            {profile.particles > 0 && (
+              <StageFx running={motion} density={profile.particles} maxDpr={profile.maxDpr} />
+            )}
+          </div>
+        </div>
         {!reducedMotion && (
           <button
             type="button"
-            className="aan-cinema-toggle"
+            className="tx-pause"
             aria-label={playing ? "Pausar animação" : "Reproduzir animação"}
             onClick={() => setPlaying((active) => !active)}
           >
             {playing ? (
-              <Pause size={16} aria-hidden="true" />
+              <Pause size={14} aria-hidden="true" />
             ) : (
-              <Play size={16} aria-hidden="true" />
+              <Play size={14} aria-hidden="true" />
             )}
           </button>
         )}

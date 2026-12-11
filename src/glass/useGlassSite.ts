@@ -22,23 +22,27 @@ export function useGlassSite() {
     const main = document.querySelector("main");
     if (!main) return;
 
-    // 1) Botões de metal líquido (CTAs principais)
+    // 1) Botões de metal líquido (CTAs das seções). Os botões do hero têm estilo próprio,
+    //    sem o reflexo metálico, para não exagerar o brilho sobre o texto.
     const metal = Array.from(
       document.querySelectorAll<HTMLElement>(
-        "#inicio .aan-btn, main a.bg-gradient-btn, #contato button.bg-gradient-btn, #contato button[type='submit']",
+        "main a.bg-gradient-btn, #contato button.bg-gradient-btn, #contato button[type='submit']",
       ),
     );
+    document
+      .querySelectorAll<HTMLElement>("#inicio .tx-btn")
+      .forEach((el) => offs.push(bindRipple(el)));
     metal.forEach((el) => {
       el.classList.add("ag-metal");
       offs.push(() => el.classList.remove("ag-metal"));
       offs.push(bindRipple(el));
       if (!eco) offs.push(bindSpecular(el));
     });
-    // ímã só nos CTAs grandes
+    // ímã só nos CTAs grandes das seções (no hero os botões não se deslocam)
     if (!eco) {
       document
         .querySelectorAll<HTMLElement>(
-          "#inicio .aan-btn, #inicio a.aan-border, #robo a.bg-gradient-btn.px-6, #contato button.bg-gradient-btn",
+          "#robo a.bg-gradient-btn.px-6, #contato button.bg-gradient-btn",
         )
         .forEach((el) => offs.push(bindMagnetic(el, 0.14)));
     }

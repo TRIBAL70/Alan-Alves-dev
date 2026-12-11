@@ -1,0 +1,38 @@
+name: CI
+
+# Build, testes e lint em cada pull request e em cada push fora da main
+# (a main recebe as alterações pelo merge do PR ou pelo Lovable).
+on:
+  pull_request:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Instalar dependências
+        run: bun install
+      - name: Build
+        run: bun run build
+      - name: Testes
+        run: bun run test
+      - name: Typecheck dos arquivos do hero
+        run: |
+          bunx tsc --noEmit -p tsconfig.json > tsc.log 2>&1 || true
+          tail -n 40 tsc.log
+          if grep -E "src/components/hero/(Hero|effects/)|src/test/hero\.test|src/glass/useGlassSite|src/components/site/useHomeBehaviors" tsc.log; then
+            echo "Erros de tipo nos arquivos do hero"; exit 1
+          fi
+      - name: Lint dos arquivos do hero
+        run: bunx eslint src/components/hero/Hero.tsx src/components/hero/effects src/glass/useGlassSite.ts src/test/hero.test.tsx
+      - name: Lint do projeto inteiro (informativo; há pendências antigas de formatação)
+        continue-on-error: true
+        run: bun run lint
