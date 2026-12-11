@@ -28,11 +28,11 @@ jobs:
         run: |
           bunx tsc --noEmit -p tsconfig.json > tsc.log 2>&1 || true
           tail -n 40 tsc.log
-          if grep -E "src/components/hero/(Hero|effects/)|src/test/hero\.test|src/glass/useGlassSite|src/components/site/useHomeBehaviors" tsc.log; then
+          if grep -E "src/components/hero/Hero|src/test/hero\.test|src/glass/useGlassSite|src/components/site/useHomeBehaviors" tsc.log; then
             echo "Erros de tipo nos arquivos do hero"; exit 1
           fi
       - name: Lint dos arquivos do hero
-        run: bunx eslint src/components/hero/Hero.tsx src/components/hero/effects src/glass/useGlassSite.ts src/test/hero.test.tsx
+        run: bunx eslint src/components/hero/Hero.tsx src/glass/useGlassSite.ts src/test/hero.test.tsx
       - name: Lint do projeto inteiro (informativo; há pendências antigas de formatação)
         continue-on-error: true
         run: bun run lint

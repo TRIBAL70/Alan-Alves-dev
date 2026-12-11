@@ -44,40 +44,48 @@ beforeAll(() => {
   });
 });
 
-// Regressão do problema de dezembro/2026: o fundo era um vídeo com textos gravados e o
-// HTML repetia os mesmos textos por cima. Cada texto do hero deve existir uma única vez.
-describe("Hero (TRIBAL)", () => {
-  it("renderiza cada texto do hero uma única vez", () => {
+// Regressão do problema de dezembro/2026: o vídeo do cabeçalho já traz os textos e os
+// botões gravados; nada pode ser repetido por cima dele em HTML visível.
+describe("Hero (vídeo original)", () => {
+  it("não desenha textos nem botões visíveis por cima do vídeo", () => {
     const { container } = render(<HeroSection />);
-    const text = container.textContent ?? "";
+    const visibleText = Array.from(container.querySelectorAll("*"))
+      .filter((el) => !el.closest(".sr-only"))
+      .flatMap((el) => Array.from(el.childNodes))
+      .filter((n) => n.nodeType === Node.TEXT_NODE)
+      .map((n) => n.textContent?.trim())
+      .filter(Boolean);
 
-    expect(text.match(/EU AUTOMATIZO/g)).toHaveLength(1);
-    expect(text.match(/Não criamos apenas sites/g)).toHaveLength(1);
-    expect(text.match(/Transformamos ideias em robôs de WhatsApp/g)).toHaveLength(1);
-    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
-    expect(screen.getByRole("heading", { level: 1, name: "Alan Alves" })).toBeInTheDocument();
+    expect(visibleText).toEqual([]);
+    expect(container.querySelectorAll("img")).toHaveLength(0);
   });
 
-  it("mantém os links e botões do cabeçalho", () => {
+  it("mantém título e texto para leitores de tela", () => {
     render(<HeroSection />);
 
-    expect(screen.getByRole("link", { name: /Explorar meus projetos/ })).toHaveAttribute(
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1, name: "Alan Alves" })).toBeInTheDocument();
+    expect(screen.getByText(/robôs de WhatsApp que vendem 24 horas por dia/)).toBeInTheDocument();
+  });
+
+  it("deixa clicáveis os botões gravados no vídeo", () => {
+    render(<HeroSection />);
+
+    expect(screen.getByRole("link", { name: /Criar meu projeto/ }).getAttribute("href")).toMatch(
+      /^https:\/\/wa\.me\/5551999938323/,
+    );
+    expect(screen.getByRole("link", { name: "Explorar meus projetos" })).toHaveAttribute(
       "href",
       "#projetos",
     );
-    expect(screen.getByRole("link", { name: /CRIAR MEU PROJETO/ }).getAttribute("href")).toMatch(
-      /^https:\/\/wa\.me\/5551999938323/,
-    );
-    expect(screen.getByRole("link", { name: "Instagram" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "LinkedIn" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /animação/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /vídeo/ })).toBeInTheDocument();
   });
 
-  it("usa no palco apenas o recorte do TRIBAL, sem o vídeo com textos gravados", () => {
+  it("usa o vídeo do cabeçalho enviado", () => {
     const { container } = render(<HeroSection />);
     const videos = Array.from(container.querySelectorAll("video"));
 
     expect(videos).toHaveLength(1);
-    expect(videos[0]?.getAttribute("src")).toBe("/assets/tribal-palco.mp4");
+    expect(videos[0]?.getAttribute("src")).toBe("/assets/cabecalho-tribal.mp4");
   });
 });

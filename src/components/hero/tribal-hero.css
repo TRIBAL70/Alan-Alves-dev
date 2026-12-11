@@ -1,825 +1,110 @@
 /* =====================================================================
- * HERO — composição do vídeo de referência (escopo .tx-*).
- * Regras:
- *  - Textos e botões em fluxo normal (grade 52% / 48% no desktop, coluna única no
- *    celular). Nenhuma margem negativa, nenhum texto ou botão com position:absolute.
- *  - O palco do TRIBAL é decorativo: no desktop ocupa a metade direita, no celular
- *    vem depois dos textos. Não recebe cliques (exceto o botão de pausa).
- *  - Animações usam só opacity, transform, filter e clip-path: nada muda de lugar
- *    ou de tamanho depois da entrada.
+ * HERO — vídeo original do cabeçalho, sem nada desenhado por cima.
+ * O vídeo fica sempre inteiro (16:9): no desktop ocupa a altura útil da tela e,
+ * se sobrar largura, as laterais recebem uma versão desfocada da mesma imagem.
  * ===================================================================== */
 
 .tx-hero {
   --tx-nav: 64px;
-  --tx-bg: #020814;
-  --tx-ink: #f2f7ff;
-  --tx-cyan: #3fe0ff;
   position: relative;
   isolation: isolate;
   overflow: clip;
   padding-top: var(--tx-nav);
-  background: var(--tx-bg);
-  color: var(--tx-ink);
-  font-family: "Open Sans", "Exo 2", system-ui, sans-serif;
+  background: #020611;
 }
-
-/* ---------------------------- fundo ---------------------------------- */
-.tx-hero__backdrop {
+/* Laterais: a mesma imagem, ampliada e desfocada, para o vídeo não ficar "encaixotado". */
+.tx-hero::before {
+  content: "";
   position: absolute;
-  inset: 0;
-  z-index: 0;
+  inset: var(--tx-nav) 0 0;
+  z-index: -1;
+  background: url("/assets/cabecalho-tribal-poster.webp") center / cover no-repeat;
+  filter: blur(28px) brightness(0.45) saturate(1.2);
+  transform: scale(1.08);
   pointer-events: none;
 }
-.tx-hero__aura {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(ellipse 34% 30% at 24% 50%, rgb(0 110 255 / 0.2), transparent 72%),
-    radial-gradient(ellipse 40% 60% at 80% 48%, rgb(0 120 230 / 0.18), transparent 72%),
-    linear-gradient(180deg, #020611 0%, #031027 60%, #020814 100%);
-}
-.tx-rain {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.6;
-  /* Some atrás da navbar e perto do fim do hero. */
-  -webkit-mask-image: linear-gradient(
-    180deg,
-    transparent 0,
-    #000 calc(var(--tx-nav) + 30px),
-    rgb(0 0 0 / 0.75) 55%,
-    transparent 92%
-  );
-  mask-image: linear-gradient(
-    180deg,
-    transparent 0,
-    #000 calc(var(--tx-nav) + 30px),
-    rgb(0 0 0 / 0.75) 55%,
-    transparent 92%
-  );
-}
-/* Gradiente de leitura: a chuva de código continua visível, mas mais escura atrás dos textos. */
-.tx-hero__read {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgb(2 8 20 / 0.55) 0%,
-    rgb(2 8 20 / 0.72) 45%,
-    rgb(2 8 20 / 0.3) 70%,
-    transparent 85%
-  );
-}
-.tx-code,
-.tx-circuit {
-  display: none;
-}
 
-/* ---------------------------- texto ---------------------------------- */
-.tx-hero__inner {
+.tx-film {
   position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 1760px;
+  width: min(100%, calc((100svh - var(--tx-nav)) * 16 / 9));
+  aspect-ratio: 16 / 9;
   margin-inline: auto;
-  padding: 28px 18px 10px;
-  pointer-events: none;
 }
-.tx-hero__copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  min-width: 0;
-  pointer-events: auto;
-}
-.tx-hero__copy > * {
-  margin: 0;
-  max-width: 100%;
-}
-
-/* 1. EU AUTOMATIZO. — digitado, como no vídeo */
-.tx-kicker {
-  position: relative;
-  display: inline-block;
-  font:
-    800 clamp(19px, 6.6vw, 30px) / 1.15 "Orbitron",
-    sans-serif;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  color: var(--tx-cyan);
-  text-shadow:
-    0 0 12px rgb(0 200 255 / 0.55),
-    0 0 30px rgb(0 140 255 / 0.35);
-}
-.tx-kicker__text {
-  display: inline-block;
-  clip-path: inset(-40% -12% -40% 0);
-}
-.tx-kicker__caret {
+.tx-film__video {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  opacity: 0;
-}
-.tx-kicker__caret::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 10%;
-  bottom: 10%;
-  width: 0.1em;
-  background: #9ff3ff;
-  box-shadow: 0 0 10px #22d3ff;
-}
-
-/* 2. ALAN ALVES — letreiro do próprio vídeo, recortado com transparência real */
-.tx-title {
-  position: relative;
-  width: min(100%, 560px);
-  margin-top: clamp(10px, 2vh, 22px);
-  line-height: 0;
-}
-.tx-title::before {
-  content: "";
-  position: absolute;
-  left: 42%;
-  top: 50%;
-  z-index: -1;
-  width: 80%;
-  height: 210%;
-  translate: -50% -50%;
-  background: radial-gradient(ellipse at center, rgb(30 140 255 / 0.26), transparent 66%);
-  pointer-events: none;
-}
-.tx-title img {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.tx-title__sheen {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  -webkit-mask: url("/assets/alan-alves-titulo.webp") center / 100% 100% no-repeat;
-  mask: url("/assets/alan-alves-titulo.webp") center / 100% 100% no-repeat;
-  background: linear-gradient(
-      105deg,
-      transparent 38%,
-      rgb(255 255 255 / 0.65) 47%,
-      rgb(140 240 255 / 0.4) 52%,
-      transparent 61%
-    ) -150%
-    0 / 55% 100% no-repeat;
-  mix-blend-mode: screen;
-  animation: tx-sheen 8s ease-in-out 3.2s infinite;
-}
-
-/* 3. Texto em três linhas */
-.tx-lead {
-  margin-top: clamp(14px, 2.8vh, 30px);
-  font:
-    500 clamp(16px, 1.42vw, 23px) / 1.45 "Open Sans",
-    "Exo 2",
-    sans-serif;
-  color: var(--tx-ink);
-  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
-}
-.tx-lead__line {
-  display: block;
-}
-
-/* 4. Botões */
-.tx-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: clamp(12px, 1.6vw, 26px);
-  margin-top: clamp(20px, 3.4vh, 36px);
-}
-.tx-btn {
-  --mx: 50%;
-  --my: 50%;
-  position: relative;
-  isolation: isolate;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 50px;
-  padding: 0 clamp(18px, 1.7vw, 28px);
-  border-radius: 10px;
-  overflow: hidden;
-  font:
-    700 clamp(15px, 1.22vw, 19px) / 1 "Open Sans",
-    "Exo 2",
-    sans-serif;
-  white-space: nowrap;
-  text-decoration: none;
-  transition:
-    transform 0.25s ease,
-    box-shadow 0.3s ease,
-    border-color 0.3s ease,
-    background-color 0.3s ease;
-}
-/* Glowing Effect: luz suave que segue o cursor, só no hover. */
-.tx-btn::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: radial-gradient(
-    130px circle at var(--mx) var(--my),
-    rgb(255 255 255 / 0.2),
-    transparent 70%
-  );
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-.tx-btn:hover::after,
-.tx-btn:focus-visible::after {
-  opacity: 1;
-}
-.tx-btn:hover {
-  transform: translateY(-2px);
-}
-.tx-btn:active {
-  transform: translateY(0) scale(0.98);
-}
-.tx-btn:focus-visible {
-  outline: 2px solid #b9f4ff;
-  outline-offset: 3px;
-}
-.tx-btn--primary {
-  color: #fff;
-  letter-spacing: 0.01em;
-  background: linear-gradient(90deg, #4c6df6 0%, #7b5bf1 50%, #c653e2 100%);
-  box-shadow:
-    0 0 18px rgb(140 90 255 / 0.35),
-    inset 0 1px 0 rgb(255 255 255 / 0.25);
-}
-.tx-btn--primary:hover {
-  box-shadow:
-    0 0 26px rgb(150 100 255 / 0.5),
-    inset 0 1px 0 rgb(255 255 255 / 0.3);
-}
-.tx-btn--ghost {
-  color: #fff;
-  font-weight: 600;
-  background: rgb(2 8 20 / 0.35);
-  border: 1.5px solid rgb(225 235 250 / 0.85);
-}
-.tx-btn--ghost:hover {
-  border-color: #7fe6ff;
-  box-shadow: 0 0 18px rgb(60 200 255 / 0.3);
-}
-
-/* Redes sociais (discretas, abaixo dos botões) */
-.tx-social {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: clamp(16px, 2.6vh, 28px);
-}
-.tx-social__label {
-  margin-right: 4px;
-  font:
-    600 12px / 1 "Open Sans",
-    sans-serif;
-  letter-spacing: 0.06em;
-  color: #8ea6c2;
-}
-.tx-social__link {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1px solid rgb(200 220 255 / 0.28);
-  background: rgb(4 16 30 / 0.5);
-  color: #c9dcf2;
-  transition:
-    transform 0.25s ease,
-    border-color 0.25s ease,
-    color 0.25s ease;
-}
-.tx-social__link:hover,
-.tx-social__link:focus-visible {
-  transform: translateY(-2px);
-  border-color: var(--tx-cyan);
-  color: #fff;
-}
-.tx-social__link:focus-visible {
-  outline: 2px solid #b9f4ff;
-  outline-offset: 3px;
-}
-.tx-social__icon {
-  width: 17px;
-  height: 17px;
-}
-
-/* ---------------------------- palco ---------------------------------- */
-.tx-stage {
-  position: relative;
-  z-index: 1;
-}
-.tx-stage__visual {
-  position: relative;
-  height: min(122vw, 680px);
-}
-.tx-stage__halo {
-  position: absolute;
-  left: 50%;
-  top: 48%;
-  width: min(96%, 720px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  translate: -50% -50%;
-  background: radial-gradient(
-    circle,
-    rgb(20 140 255 / 0.3) 0%,
-    rgb(0 90 200 / 0.1) 42%,
-    transparent 70%
-  );
-  pointer-events: none;
-}
-/* Recorte 960×1080 do vídeo: só o TRIBAL, os painéis e a plataforma, sem textos. */
-.tx-scene {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  height: 100%;
-  aspect-ratio: 960 / 1080;
-  /* O TRIBAL fica a ~66% da largura do recorte: centraliza o personagem, não o vídeo. */
-  transform: translateX(-66.1%);
-  -webkit-mask-image:
-    linear-gradient(90deg, transparent 0%, #000 13%, #000 91%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, #000 10%, #000 94%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(90deg, transparent 0%, #000 13%, #000 91%, transparent 100%),
-    linear-gradient(180deg, transparent 0%, #000 10%, #000 94%, transparent 100%);
-  mask-composite: intersect;
-  pointer-events: none;
-}
-.tx-scene__video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  background: #030b19;
+  background: #020611;
+  /* Bordas laterais suaves quando há sobra de largura. */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 2%, #000 98%, transparent 100%);
 }
-/* Pulsação no símbolo T do peito (posição medida no vídeo). */
-.tx-chest {
+
+/* Botões gravados no vídeo: posição medida no quadro 1280×720. */
+.tx-hot {
   position: absolute;
-  left: 66.2%;
-  top: 34.8%;
-  width: 17%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  translate: -50% -50%;
-  background: radial-gradient(
-    circle,
-    rgb(210 250 255 / 0.5) 0%,
-    rgb(34 211 255 / 0.34) 20%,
-    rgb(20 130 255 / 0.1) 46%,
-    transparent 68%
-  );
-  mix-blend-mode: screen;
-  animation: tx-chest 2.8s ease-in-out infinite;
+  z-index: 2;
+  border-radius: 0.8% / 1.4%;
+  cursor: pointer;
+  transition: box-shadow 0.25s ease;
 }
-.tx-chest::after {
+/* Área de toque um pouco maior que o botão no celular. */
+.tx-hot::before {
   content: "";
   position: absolute;
-  inset: 22%;
-  border-radius: 50%;
-  border: 1.5px solid rgb(160 240 255 / 0.65);
-  animation: tx-chest-ring 2.8s ease-out infinite;
+  inset: -6px;
 }
-/* Ondas luminosas na plataforma. */
-.tx-platform {
-  position: absolute;
-  left: 62.5%;
-  top: 90.6%;
-  width: 64.8%;
-  aspect-ratio: 4.6;
-  translate: -50% -50%;
-  mix-blend-mode: screen;
+.tx-hot--criar {
+  left: 4.8%;
+  top: 77.2%;
+  width: 17.7%;
+  height: 7.4%;
 }
-.tx-platform i {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1.5px solid rgb(60 200 255 / 0.8);
-  box-shadow:
-    0 0 14px rgb(40 180 255 / 0.45),
-    inset 0 0 12px rgb(40 180 255 / 0.25);
-  opacity: 0;
-  animation: tx-wave 3.9s ease-out infinite;
+.tx-hot--explorar {
+  left: 24.4%;
+  top: 77.6%;
+  width: 18.7%;
+  height: 6.8%;
 }
-.tx-platform i:nth-child(2) {
-  animation-delay: 1.3s;
+.tx-hot:hover {
+  box-shadow: 0 0 22px rgb(140 120 255 / 0.45);
 }
-.tx-platform i:nth-child(3) {
-  animation-delay: 2.6s;
+.tx-hot:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
 }
-/* Raios elétricos azuis discretos. */
-.tx-arcs {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.tx-arc {
-  fill: none;
-  stroke: #c9f6ff;
-  stroke-width: 2;
-  stroke-linejoin: round;
-  filter: drop-shadow(0 0 4px #22d3ff) drop-shadow(0 0 10px rgb(0 140 255 / 0.8));
-  opacity: 0;
-  animation: tx-bolt 6.2s linear infinite;
-}
-.tx-arc--2 {
-  animation-duration: 7.4s;
-  animation-delay: 2.1s;
-}
-.tx-arc--3 {
-  animation-duration: 5.3s;
-  animation-delay: 3.4s;
-}
-.tx-stagefx {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  mix-blend-mode: screen;
-}
+
 .tx-pause {
   position: absolute;
   z-index: 3;
-  left: 16px;
-  bottom: 16px;
+  top: 12px;
+  right: 12px;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
-  border: 1px solid rgb(120 200 255 / 0.35);
-  background: rgb(3 12 24 / 0.6);
+  border: 1px solid rgb(120 200 255 / 0.3);
+  background: rgb(3 12 24 / 0.55);
   color: #a9e6ff;
   cursor: pointer;
+  opacity: 0.7;
+  transition: opacity 0.2s ease;
 }
-.tx-pause:hover {
-  color: #fff;
-  border-color: rgb(120 220 255 / 0.7);
+.tx-pause:hover,
+.tx-pause:focus-visible {
+  opacity: 1;
 }
 .tx-pause:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
 }
 
-/* ---------------------------- desktop -------------------------------- */
-@media (min-width: 1024px) and (min-aspect-ratio: 5/4) {
-  .tx-hero__read {
-    background: linear-gradient(
-      90deg,
-      rgb(2 8 20 / 0.78) 0%,
-      rgb(2 8 20 / 0.62) 34%,
-      rgb(2 8 20 / 0.2) 52%,
-      transparent 62%
-    );
-  }
-  .tx-hero__inner {
-    display: grid;
-    grid-template-columns: minmax(0, 52fr) minmax(0, 48fr);
-    align-items: center;
-    min-height: calc(100svh - var(--tx-nav));
-    padding: clamp(24px, 5vh, 64px) clamp(28px, 4.8vw, 92px);
-  }
-  .tx-kicker {
-    font-size: clamp(30px, 3.2vw, 64px);
-  }
-  .tx-title {
-    width: min(100%, 920px);
-  }
-  .tx-btn {
-    min-height: clamp(48px, 3.7vw, 62px);
-  }
-  .tx-stage {
-    position: absolute;
-    top: var(--tx-nav);
-    right: 0;
-    bottom: 0;
-    width: 48%;
-  }
-  .tx-stage__visual {
-    position: absolute;
-    inset: 0;
-    height: auto;
-  }
-  .tx-stage__halo,
-  .tx-scene {
-    left: 58%;
-  }
-  .tx-code {
-    position: absolute;
-    left: clamp(12px, 1.6vw, 28px);
-    /* acima do seletor de qualidade fixo no canto inferior esquerdo */
-    bottom: 64px;
-    display: flex;
-    flex-direction: column;
-    font:
-      500 11px / 1.55 "JetBrains Mono",
-      "Fira Code",
-      ui-monospace,
-      monospace;
-    color: rgb(110 165 220 / 0.45);
-  }
-  .tx-code span {
-    white-space: nowrap;
-  }
-  .tx-circuit {
-    position: absolute;
-    left: 18%;
-    bottom: 1.5%;
-    display: block;
-    width: 32%;
-    height: 64px;
-    overflow: visible;
-    opacity: 0.6;
-  }
-  .tx-circuit path {
-    fill: none;
-    stroke: rgb(60 140 220 / 0.45);
-    stroke-width: 1.2;
-  }
-  .tx-circuit circle {
-    fill: #030c1c;
-    stroke: rgb(90 180 255 / 0.7);
-    stroke-width: 1.2;
-  }
-  .tx-circuit .tx-circuit__run {
-    stroke: #7fe6ff;
-    stroke-width: 1.6;
-    stroke-dasharray: 40 600;
-    stroke-dashoffset: 640;
-    filter: drop-shadow(0 0 4px #22d3ff);
-    animation: tx-run 5.5s linear infinite;
-  }
-}
-/* Só há espaço livre para o código decorativo em telas altas. */
-@media (min-width: 1024px) and (min-aspect-ratio: 5/4) and (max-height: 859px) {
-  .tx-code {
-    display: none;
-  }
-}
-
-/* ---------------------------- tablet / celular ----------------------- */
-@media (max-width: 479px) {
-  /* Em telas estreitas as duas últimas linhas fluem juntas, sem palavra isolada. */
-  .tx-lead__line + .tx-lead__line {
-    display: inline;
-  }
-}
-@media (max-width: 639px) {
-  .tx-actions {
-    flex-direction: column;
-    align-self: stretch;
-  }
-  .tx-btn {
-    width: 100%;
-  }
-}
-@media (min-width: 640px) and (max-width: 1023px), (min-width: 640px) and (max-aspect-ratio: 5/4) {
-  .tx-hero__inner {
-    padding: 36px 32px 12px;
-  }
-  .tx-kicker {
-    font-size: clamp(30px, 5vw, 46px);
-  }
-  .tx-title {
-    width: min(100%, 680px);
-  }
-  .tx-lead {
-    font-size: clamp(18px, 2.6vw, 22px);
-  }
-}
-
-/* ---------------------------- animações ------------------------------ */
-@media (prefers-reduced-motion: no-preference) {
-  .tx-kicker__text {
-    animation: tx-type 1s steps(14, end) 0.3s both;
-  }
-  .tx-kicker__caret {
-    animation:
-      tx-caret-move 1s steps(14, end) 0.3s both,
-      tx-caret-life 4.2s linear 0.3s both;
-  }
-  .tx-title {
-    animation: tx-flicker 1.1s ease 0.5s both;
-  }
-  .tx-w {
-    animation: tx-word 0.4s ease var(--d) both;
-  }
-  .tx-actions {
-    animation: tx-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 2.1s both;
-  }
-  .tx-social {
-    animation: tx-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 2.35s both;
-  }
-  .tx-stage__visual {
-    animation: tx-fade 1.2s ease 0.1s both;
-  }
-  .tx-code span {
-    animation: tx-type 1.1s steps(32, end) var(--d) both;
-  }
-}
-
-/* Pausa (botão, fora da tela ou aba oculta): congela só os loops. */
-.tx-hero[data-motion="paused"] :is(.tx-chest, .tx-platform i, .tx-arc, .tx-title__sheen),
-.tx-hero[data-motion="paused"] .tx-chest::after,
-.tx-hero[data-motion="paused"] .tx-circuit .tx-circuit__run {
-  animation-play-state: paused;
-}
-
-@keyframes tx-type {
-  from {
-    clip-path: inset(-40% 100% -40% 0);
-  }
-  to {
-    clip-path: inset(-40% -12% -40% 0);
-  }
-}
-@keyframes tx-caret-move {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
-@keyframes tx-caret-life {
-  0%,
-  30%,
-  44%,
-  58%,
-  72% {
-    opacity: 1;
-  }
-  37%,
-  51%,
-  65%,
-  79%,
-  100% {
-    opacity: 0;
-  }
-}
-@keyframes tx-flicker {
-  0% {
-    opacity: 0;
-    filter: blur(8px) brightness(1.8);
-  }
-  14% {
-    opacity: 0.75;
-  }
-  22% {
-    opacity: 0.2;
-  }
-  34% {
-    opacity: 0.95;
-    filter: blur(2px) brightness(1.4);
-  }
-  44% {
-    opacity: 0.55;
-  }
-  100% {
-    opacity: 1;
-    filter: none;
-  }
-}
-@keyframes tx-word {
-  from {
-    opacity: 0;
-    filter: blur(3px);
-  }
-  to {
-    opacity: 1;
-    filter: none;
-  }
-}
-@keyframes tx-rise {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes tx-fade {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes tx-sheen {
-  0% {
-    background-position: -150% 0;
-  }
-  38%,
-  100% {
-    background-position: 250% 0;
-  }
-}
-@keyframes tx-chest {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: scale(0.86);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
-}
-@keyframes tx-chest-ring {
-  0% {
-    opacity: 0.8;
-    transform: scale(0.5);
-  }
-  70%,
-  100% {
-    opacity: 0;
-    transform: scale(1.5);
-  }
-}
-@keyframes tx-wave {
-  0% {
-    opacity: 0;
-    transform: scale(0.52);
-  }
-  18% {
-    opacity: 0.85;
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.16);
-  }
-}
-@keyframes tx-bolt {
-  0%,
-  88%,
-  100% {
-    opacity: 0;
-  }
-  89% {
-    opacity: 0.95;
-  }
-  90.5% {
-    opacity: 0.25;
-  }
-  92% {
-    opacity: 0.85;
-  }
-  94% {
-    opacity: 0;
-  }
-}
-@keyframes tx-run {
-  from {
-    stroke-dashoffset: 640;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-/* ---------------------------- qualidade / acessibilidade ------------- */
-html[data-ag-quality="eco"] .tx-hero .tx-arcs {
-  display: none;
-}
 @media (prefers-reduced-motion: reduce) {
-  .tx-hero *,
-  .tx-hero *::before,
-  .tx-hero *::after {
-    animation: none !important;
-    transition: none !important;
+  .tx-hot {
+    transition: none;
   }
-  .tx-hero :is(.tx-arcs, .tx-platform, .tx-kicker__caret) {
-    display: none;
-  }
-}
-html[data-ag-motion="reduced"] .tx-hero *,
-html[data-ag-motion="reduced"] .tx-hero *::before,
-html[data-ag-motion="reduced"] .tx-hero *::after {
-  animation: none !important;
-}
-html[data-ag-motion="reduced"] .tx-hero .tx-kicker__caret {
-  display: none;
 }
