@@ -175,7 +175,7 @@ export function HeroSection() {
       <video
         ref={videoRef}
         className="aan-hero-bg-video"
-        src="/assets/hero-tribal-bg.webm"
+        src="/assets/V%C3%ADdeo%20do%20Tribal%20com%20o%20fundo%20em%20loop%201.mp4"
         muted
         loop
         playsInline
