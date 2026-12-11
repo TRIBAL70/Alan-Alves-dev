@@ -1,8 +1,11 @@
 name: CI
 
-# Build, testes e lint a cada pull request (também pode ser disparado manualmente).
+# Build, testes e lint em cada pull request e em cada push fora da main
+# (a main recebe as alterações pelo merge do PR ou pelo Lovable).
 on:
   pull_request:
+  push:
+    branches-ignore: [main]
   workflow_dispatch:
 
 permissions:
