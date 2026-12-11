@@ -2,18 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Instagram, Linkedin, Pause, Play } from "lucide-react";
 import "./hero-scenes.css";
-import { CinematicReveal, ParticleLogo, useQuality } from "@/glass";
+import { CinematicReveal, useQuality } from "@/glass";
 
 const scenes = [
   { id: "sites", label: "Sites" },
   { id: "systems", label: "Sistemas" },
   { id: "ai", label: "Automação IA" },
 ] as const;
-
-const retrato = "/assets/alan-CUJULnXC.png";
-// Mesma foto, apenas recodificada (sem edição de pixels): ~1,3 MB → 64 KB (AVIF) / 111 KB (WebP).
-const retratoAvif = "/assets/alan-retrato.avif";
-const retratoWebp = "/assets/alan-retrato.webp";
 
 function WhatsIcon({ className }: { className?: string }) {
   return (
@@ -29,8 +24,6 @@ export function HeroSection() {
   const [playing, setPlaying] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const [visible, setVisible] = useState(false);
-  const [logoFormed, setLogoFormed] = useState(false);
-  const letteringRef = useRef<HTMLImageElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { profile } = useQuality();
 
@@ -106,48 +99,6 @@ export function HeroSection() {
     }
   }, [playing, reducedMotion, visible]);
 
-  // Remove o retângulo preto do letreiro preservando as letras azul-cromadas.
-  // O elemento de imagem passa a exibir um PNG com transparência real.
-  const [transparentLettering, setTransparentLettering] = useState<string | null>(null);
-
-  useEffect(() => {
-    const original = new Image();
-    let active = true;
-    original.onload = () => {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = original.naturalWidth;
-        canvas.height = original.naturalHeight;
-        const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        if (!ctx) throw new Error("Canvas indisponível");
-        ctx.drawImage(original, 0, 0);
-        const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const rgba = frame.data;
-        for (let i = 0; i < rgba.length; i += 4) {
-          const peak = Math.max(rgba[i], rgba[i + 1], rgba[i + 2]);
-          // Fundo preto torna-se transparente, sem cortar a aura neon.
-          const alpha = Math.max(0, Math.min(1, (peak - 7) / 39));
-          if (alpha > 0 && alpha < 1) {
-            rgba[i] = Math.min(255, Math.round(rgba[i] / alpha));
-            rgba[i + 1] = Math.min(255, Math.round(rgba[i + 1] / alpha));
-            rgba[i + 2] = Math.min(255, Math.round(rgba[i + 2] / alpha));
-          }
-          rgba[i + 3] = Math.round(rgba[i + 3] * alpha);
-        }
-        ctx.putImageData(frame, 0, 0);
-        if (active) setTransparentLettering(canvas.toDataURL("image/png"));
-      } catch {
-        if (active) setTransparentLettering("/assets/alan-alves-letreiro-3d.avif");
-      }
-    };
-    original.onerror = () => {
-      if (active) setTransparentLettering("/assets/alan-alves-letreiro-3d.avif");
-    };
-    original.src = "/assets/alan-alves-letreiro-3d.avif";
-    return () => {
-      active = false;
-    };
-  }, []);
   const href =
     "https://wa.me/5551999938323?text=Ol%C3%A1%20Alan!%20Vi%20seu%20site%20e%20quero%20criar%20meu%20projeto.";
   const socials = [
@@ -190,52 +141,7 @@ export function HeroSection() {
             EU AUTOMATIZO.
           </p>
 
-          {/* Arte 3D azul-cromada otimizada para o cabeçalho. */}
-          <div
-            className="aan-enter aan-reference-lettering ag-lettering"
-            style={{ animationDelay: ".25s" }}
-          >
-            {/* Partículas se reúnem e formam o letreiro original; depois a arte assume. */}
-            <ParticleLogo
-              src={transparentLettering?.startsWith("data:") ? transparentLettering : null}
-              targetRef={letteringRef}
-              onFormed={() => setLogoFormed(true)}
-            />
-            <h1 className="relative m-0 leading-none" aria-label="Alan Alves">
-              <img
-                ref={letteringRef}
-                src={transparentLettering || "/assets/alan-alves-letreiro-3d.avif"}
-                style={{
-                  opacity:
-                    transparentLettering &&
-                    (logoFormed || !transparentLettering.startsWith("data:"))
-                      ? 1
-                      : 0,
-                  transition: "opacity .8s ease",
-                  mixBlendMode: transparentLettering?.startsWith("data:image/png")
-                    ? "normal"
-                    : "screen",
-                }}
-                alt="Alan Alves"
-                width={1200}
-                height={400}
-                decoding="async"
-                fetchPriority="high"
-                className="aan-reference-lettering-image"
-              />
-              {/* Brilho de metal líquido recortado pelo próprio desenho do letreiro */}
-              {logoFormed && transparentLettering?.startsWith("data:") && (
-                <span
-                  className="ag-lettering-sheen"
-                  aria-hidden="true"
-                  style={{
-                    WebkitMaskImage: `url(${transparentLettering})`,
-                    maskImage: `url(${transparentLettering})`,
-                  }}
-                />
-              )}
-            </h1>
-          </div>
+          <h1 className="sr-only">Alan Alves</h1>
 
           <div className="aan-enter ag-hero-tagline" style={{ animationDelay: ".32s" }}>
             <CinematicReveal as="span" mode="light" style={{ animationDelay: "1.2s" }}>
@@ -296,36 +202,6 @@ export function HeroSection() {
           )}
         </div>
 
-        <figure
-          className="aan-portrait-panel aan-reference-portrait relative z-10 mx-auto w-full max-w-xl"
-          aria-label="Foto de Alan Alves"
-        >
-          <picture>
-            <source srcSet={retratoAvif} type="image/avif" />
-            <source srcSet={retratoWebp} type="image/webp" />
-            <img
-              src={retrato}
-              alt="Retrato de Alan Alves"
-              width={928}
-              height={1152}
-              decoding="async"
-              fetchPriority="high"
-              className="aan-portrait-image aan-reference-photo relative z-10 block h-auto w-full object-contain"
-            />
-          </picture>
-          {/* Reflexo de luz ambiente por cima da foto (não altera a imagem) */}
-          <span className="ag-portrait-light" aria-hidden="true" />
-          <figcaption className="aan-projects-availability aan-reference-availability absolute bottom-[9%] left-[4%] z-20">
-            <span className="aan-projects-online">
-              <span className="aan-status-dot size-3 rounded-full" /> ONLINE
-            </span>
-            <strong>
-              DISPONÍVEL PARA
-              <br />
-              PROJETOS
-            </strong>
-          </figcaption>
-        </figure>
       </div>
 
       <div className="aan-cinema-controls" role="group" aria-label="Cenas do cabeçalho">
