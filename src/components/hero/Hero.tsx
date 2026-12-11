@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Instagram, Linkedin, Pause, Play } from "lucide-react";
 import "./hero-scenes.css";
-import { CinematicReveal, FluidBackground, ParticleLogo, useQuality } from "@/glass";
+import { CinematicReveal, ParticleLogo, useQuality } from "@/glass";
 
 const scenes = [
   { id: "sites", label: "Sites" },
@@ -14,13 +14,6 @@ const retrato = "/assets/alan-CUJULnXC.png";
 // Mesma foto, apenas recodificada (sem edição de pixels): ~1,3 MB → 64 KB (AVIF) / 111 KB (WebP).
 const retratoAvif = "/assets/alan-retrato.avif";
 const retratoWebp = "/assets/alan-retrato.webp";
-
-// Cores do campo de energia por cena (paleta oficial)
-const SCENE_FIELD: Record<(typeof scenes)[number]["id"], readonly [string, string]> = {
-  sites: ["#0066FF", "#00F0FF"],
-  systems: ["#0047FF", "#00BFFF"],
-  ai: ["#0088FF", "#00F0FF"],
-};
 
 function WhatsIcon({ className }: { className?: string }) {
   return (
@@ -38,6 +31,7 @@ export function HeroSection() {
   const [visible, setVisible] = useState(false);
   const [logoFormed, setLogoFormed] = useState(false);
   const letteringRef = useRef<HTMLImageElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const { profile } = useQuality();
 
   // Parallax suave pelo ponteiro (desktop) — só escreve variáveis CSS.
@@ -99,6 +93,17 @@ export function HeroSection() {
       setSceneIndex((index) => (index + 1) % scenes.length);
     }, 5200);
     return () => window.clearInterval(timer);
+  }, [playing, reducedMotion, visible]);
+
+  // O botão play/pause (e as pílulas de cena, que pausam) controlam o vídeo de fundo.
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (playing && !reducedMotion && visible) {
+      void video.play().catch(() => {});
+    } else {
+      video.pause();
+    }
   }, [playing, reducedMotion, visible]);
 
   // Remove o retângulo preto do letreiro preservando as letras azul-cromadas.
@@ -166,28 +171,15 @@ export function HeroSection() {
       data-scene={scenes[sceneIndex].id}
       data-motion={playing && !reducedMotion && visible ? "playing" : "paused"}
     >
-      <div className="aan-cinema-backdrops" aria-hidden="true">
-        {scenes.map(({ id }, index) => (
-          <div
-            key={id}
-            className={`aan-cinema-backdrop aan-cinema-backdrop--${id}`}
-            data-active={index === sceneIndex}
-          />
-        ))}
-        <div className="aan-cinema-vignette" />
-      </div>
-      {/* Fumaça azul, aurora, feixes holográficos e partículas em profundidade (WebGL, sob qualidade) */}
-      <FluidBackground
-        className="ag-hero-field"
-        colorA={SCENE_FIELD[scenes[sceneIndex]?.id ?? "sites"][0]}
-        colorB={SCENE_FIELD[scenes[sceneIndex]?.id ?? "sites"][1]}
-        intensity={0.95}
-        speed={0.9}
-        resolutionScale={0.5}
-      />
-      <div
-        className="aan-reference-stars ag-parallax"
-        style={{ ["--ag-depth-k" as string]: "14px" }}
+      {/* Fundo único do hero: vídeo com chuva de código e o Tribal, atrás de todo o conteúdo */}
+      <video
+        ref={videoRef}
+        className="aan-hero-bg-video"
+        src="/assets/hero-tribal-bg.webm"
+        muted
+        loop
+        playsInline
+        preload="auto"
         aria-hidden="true"
       />
 
@@ -308,23 +300,6 @@ export function HeroSection() {
           className="aan-portrait-panel aan-reference-portrait relative z-10 mx-auto w-full max-w-xl"
           aria-label="Foto de Alan Alves"
         >
-          <div
-            className="aan-cinema-stage ag-parallax"
-            style={{ ["--ag-depth-k" as string]: "-10px" }}
-            aria-hidden="true"
-          >
-            {scenes.map(({ id }, index) => (
-              <div
-                key={id}
-                className={`aan-cinema-set aan-cinema-set--${id}`}
-                data-active={sceneIndex === index}
-              >
-                <span className="aan-cinema-structure" />
-                <span className="aan-cinema-beam" />
-                <span className="aan-cinema-floor" />
-              </div>
-            ))}
-          </div>
           <picture>
             <source srcSet={retratoAvif} type="image/avif" />
             <source srcSet={retratoWebp} type="image/webp" />
