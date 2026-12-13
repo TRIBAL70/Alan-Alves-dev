@@ -2,8 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
 import { QualityInline } from "@/glass/components/QualitySwitcher";
-// Preserve original Alan Alves Dev site logo; only navigation/header styling comes from Alan Alves Digital.
-const icon = "/assets/a-sites-logo-3d.svg?v=20261102b";
+// Approved 3D wordmark; the existing navigation and hero remain unchanged.
+const icon = "/assets/alan-alves-dev-header-3d.svg?v=1";
 const NAV = [
   { hash: "inicio", label: "Início" }, { hash: "sobre", label: "Sobre" },
   { hash: "servicos", label: "Serviços" }, { hash: "robo", label: "Robô de IA" },
@@ -71,13 +71,8 @@ export function NeonNav() {
     <header data-scrolled={scrolled} className="aan-nav ag-nav fixed inset-x-0 top-0 z-50 font-aan-sans text-aan-white">
       <div className={`ag-nav-shell${scrolled || open ? " ag-glass ag-glass--dark ag-refract" : ""}`}>
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
-        <Link to="/" hash="inicio" className="flex min-w-0 items-center gap-3 lg:shrink-0">
-          <img src={icon} alt="" width={52} height={52} className="size-10 rounded-lg [animation:aan-portal_3s_ease-in-out_infinite] shadow-[0_0_14px_var(--aan-cyan)]" />
-          <span className="leading-tight">
-            <span className="block whitespace-nowrap font-aan-display text-base font-bold tracking-wider">ALAN ALVES</span>
-            {/* Entre 1024 e 1279px o menu completo ocupa a largura: o subtítulo sai para a marca não quebrar em várias linhas sobre o hero. */}
-            <span className="block text-[10px] tracking-[0.25em] text-aan-blue lg:whitespace-nowrap lg:max-xl:hidden">WEB DEVELOPER • AI AUTOMATION</span>
-          </span>
+        <Link to="/" hash="inicio" className="flex min-w-0 items-center lg:shrink-0" aria-label="Alan Alves Dev — início">
+          <img src={icon} alt="Alan Alves Dev" width={360} height={65} className="block h-auto w-[190px] max-w-full object-contain sm:w-[205px] lg:w-[170px] xl:w-[205px]" decoding="async" />
         </Link>
         <nav aria-label="Navegação principal" className="ag-nav-links hidden items-center gap-0.5 xl:gap-1.5 lg:flex">
           <span className="ag-nav-indicator" aria-hidden="true" style={{ width: box?.w ?? 0, transform: `translateX(${box?.x ?? 0}px)`, opacity: box ? 1 : 0 }} />
