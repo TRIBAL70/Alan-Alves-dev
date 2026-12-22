@@ -1,0 +1,69 @@
+/* The approved image is never retouched. Desktop crops only the nav baked into the art,
+   keeping the existing live NeonNav. Mobile crops the portal and uses real readable text. */
+.dp-hero { position:relative; isolation:isolate; margin-top:64px; overflow:hidden; background:#03060d; color:#edf7ff; scroll-margin-top:64px; }
+.dp-hero * { box-sizing:border-box; }
+.dp-stage { position:relative; overflow:hidden; aspect-ratio:1.15; background:radial-gradient(ellipse at 60% 55%,#062b4e,#03060d 68%); }
+.dp-scene { position:absolute; width:200%; aspect-ratio:1648/928; left:-100%; top:0; }
+.dp-art,.dp-fx { width:100%; height:100%; position:absolute; inset:0; display:block; }
+.dp-art { opacity:0; object-fit:fill; }
+.dp-hero[data-ready=true] .dp-art { opacity:1; }
+.dp-fx { pointer-events:none; opacity:.83; filter:drop-shadow(0 0 5px #18c7ff); }
+.dp-fallback { position:absolute; left:57%; top:18%; width:34%; aspect-ratio:1; border:4px solid #22baff; border-radius:50%; display:grid; place-items:center; box-shadow:0 0 32px #126ebd,inset 0 0 26px #166cb9; }
+.dp-fallback span { font:800 clamp(48px,12vw,125px)/1 Orbitron, sans-serif; color:#d3f4ff; text-shadow:0 0 25px #00bfff; }
+.dp-hero[data-ready=true] .dp-fallback { display:none; }
+.dp-breathe { animation:dp-breathe 4s ease-in-out infinite; }
+.dp-beam { animation:dp-breathe 3.6s ease-in-out infinite; }
+.dp-orbit { stroke-dasharray:12 88; animation:dp-run 12s linear infinite; opacity:.65; }
+.dp-ripple { fill:none;stroke:#65e7ff;stroke-width:2;transform-box:fill-box;transform-origin:center;animation:dp-ripple 4.5s ease-out infinite; }
+.dp-ripple-b { animation-delay:-2.25s; }
+.dp-current,.dp-horizon { fill:none;stroke:#6cecff;stroke-width:3;stroke-linecap:round;stroke-dasharray:10 90;animation:dp-run 5s linear infinite; }
+.dp-current-b { animation-delay:-2.5s; }
+.dp-horizon { stroke-width:1.7;animation-duration:9s; }
+.dp-particle { fill:#c8faff;animation:dp-rise 4.8s linear infinite; }
+.dp-scan { animation:dp-scan 5s ease-in-out infinite; }
+@keyframes dp-run {to{stroke-dashoffset:-100}}
+@keyframes dp-breathe {0%,100%{opacity:.16}50%{opacity:.8}}
+@keyframes dp-ripple {0%{transform:scale(.65);opacity:.65}100%{transform:scale(1.85);opacity:0}}
+@keyframes dp-rise {0%{transform:translateY(50px);opacity:0}20%{opacity:.8}100%{transform:translateY(-95px);opacity:0}}
+@keyframes dp-scan {0%,100%{transform:translateY(0);opacity:.2}50%{transform:translateY(42px);opacity:.8}}
+.dp-hero[data-motion=false] .dp-fx * { animation-play-state:paused!important; }
+.dp-copy { position:relative; z-index:1; padding:12px 22px 66px; }
+.dp-kicker { font-size:10px; letter-spacing:.12em; color:#89dfff; text-transform:uppercase; }
+.dp-title { font:800 clamp(29px,7vw,68px)/1.12 Orbitron, sans-serif; margin:15px 0; }
+.dp-title span { color:#18d5ff; display:block; }
+.dp-lead { color:#e0edf7; font-size:clamp(15px,2vw,24px); line-height:1.5; border-left:3px solid #00ccff; padding-left:13px; margin:18px 0; }
+.dp-actions { display:flex; flex-wrap:wrap; gap:12px; }
+.dp-button { min-height:48px; padding:12px 18px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #1cd4ff; border-radius:12px; color:white; text-decoration:none; background:#061726; transition:box-shadow .2s,border-color .2s,transform .2s; }
+.dp-button span { display:flex;align-items:center;gap:9px; }
+.dp-button svg { width:19px;height:19px;color:#9eefff; }
+.dp-primary { background:linear-gradient(120deg,#075c94,#062440); }
+.dp-button:hover,.dp-service:hover { box-shadow:0 0 22px #00bfff70,inset 0 0 13px #2cdcff25; border-color:#9defff; }
+.dp-services { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:24px; }
+.dp-service { min-height:66px; border:1px solid #1b6180;border-radius:11px;color:#e4f5ff;text-decoration:none;background:#061525;display:grid;place-items:center; }
+.dp-service span { display:grid;justify-items:center;gap:4px;font-size:12px; }
+.dp-service svg { width:24px;height:24px;color:#64e8ff; }
+.dp-scroll,.dp-pause { z-index:3; position:absolute; bottom:12px; display:grid; place-items:center; border:1px solid #26637c; background:#031220dc; color:#9cecff; border-radius:50%; width:38px;height:38px; }
+.dp-scroll { left:calc(50% - 19px); }
+.dp-pause { right:12px; cursor:pointer; }
+.dp-hero :is(a,button):focus-visible { outline:3px solid #d1f8ff;outline-offset:3px; }
+@media(min-width:1024px) {
+ .dp-hero { min-height:420px; }
+ .dp-hero[data-ready=true] { aspect-ratio:1648/852; min-height:0; }
+ .dp-hero[data-ready=true] .dp-stage { position:absolute; inset:0; aspect-ratio:auto; }
+ .dp-hero[data-ready=true] .dp-scene { width:100%;left:0;top:0;transform:translateY(-8.19%); }
+ .dp-hero[data-ready=true] .dp-copy { position:absolute;inset:0;padding:0;pointer-events:none; }
+ .dp-hero[data-ready=true] .dp-real-text,.dp-hero[data-ready=true] .dp-button span,.dp-hero[data-ready=true] .dp-service span { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0; }
+ .dp-hero[data-ready=true] .dp-actions { position:absolute;left:5.8%;top:53.5%;width:36.7%;height:7.5%;gap:3.6%; }
+ .dp-hero[data-ready=true] .dp-button { pointer-events:auto;flex:1;min-height:0;padding:0;background:transparent;border:1px solid transparent;border-radius:10px; }
+ .dp-hero[data-ready=true] .dp-button:hover { border-color:#60e3ff;transform:scale(1.025); }
+ .dp-hero[data-ready=true] .dp-services { position:absolute;left:5.9%;top:66.9%;width:41.7%;height:12.4%;margin:0;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.8%; }
+ .dp-hero[data-ready=true] .dp-service { pointer-events:auto;min-height:0;border-color:transparent;background:transparent; }
+ .dp-hero[data-ready=true] .dp-service:hover { border-color:#60e3ff; }
+ .dp-hero[data-ready=false] { display:grid;grid-template-columns:1fr 1fr;align-items:center; }
+ .dp-hero[data-ready=false] .dp-stage { grid-column:2;grid-row:1; }
+ .dp-hero[data-ready=false] .dp-copy { grid-column:1;grid-row:1;padding:48px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .dp-hero *, .dp-hero *::before,.dp-hero *::after { animation:none!important;transition:none!important; }
+ .dp-button:hover { transform:none!important; }
+}
