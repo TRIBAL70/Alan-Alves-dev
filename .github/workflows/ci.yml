@@ -33,6 +33,12 @@ jobs:
           fi
       - name: Lint dos arquivos do hero
         run: bunx eslint src/components/hero/Hero.tsx src/components/hero/effects src/glass/useGlassSite.ts src/test/hero.test.tsx
+      - name: Verificar integridade da arte aprovada do Digital Portal
+        if: always()
+        run: |
+          if grep -q DigitalPortal src/components/site/AlanHero.tsx; then
+            echo "96aa93652ae75980229a9b3909d80f41cb283562a7e3066ebdb7fc1e007b809c  public/assets/alan-digital-portal.png" | sha256sum --check
+          fi
       - name: Lint do projeto inteiro (informativo; há pendências antigas de formatação)
         continue-on-error: true
         run: bun run lint
