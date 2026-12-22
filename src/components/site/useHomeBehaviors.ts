@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createIntakeClient, intakeUrl } from "@/lib/site-intake";
 
 const ON = ["border-transparent", "bg-gradient-btn"];
 const OFF = ["border-border", "text-muted-foreground", "hover:text-neon-cyan"];
@@ -51,6 +52,37 @@ export function useHomeBehaviors() {
       };
       form.addEventListener("submit", onSubmit);
       cleanups.push(() => form.removeEventListener("submit", onSubmit));
+
+      // Optional direct intake. Hidden until a verified API deployment is configured.
+      const endpoint = intakeUrl(import.meta.env["VITE_SKY_CORE_API_URL"]);
+      const intake = form.querySelector<HTMLElement>("[data-crm-intake]");
+      const consent = form.querySelector<HTMLInputElement>("[data-crm-consent]");
+      const submit = form.querySelector<HTMLButtonElement>("[data-crm-submit]");
+      const status = form.querySelector<HTMLElement>("[data-crm-status]");
+      if (endpoint && intake && consent && submit && status) {
+        const send = createIntakeClient(endpoint);
+        intake.hidden = false;
+        let mounted = true;
+        const direct = async () => {
+          if (submit.disabled) return;
+          const [name, email, phone] = Array.from(form.querySelectorAll<HTMLInputElement>("input:not([type=checkbox])")).map(i => i.value.trim());
+          const service = form.querySelector("select")?.value ?? "";
+          const message = form.querySelector("textarea")?.value.trim() ?? "";
+          submit.disabled = true;
+          status.textContent = "Enviando pedido de orçamento…";
+          try {
+            await send({ name: name ?? "", email: email ?? "", phone: phone ?? "", interest: [service, message].filter(Boolean).join(" — "), consent: consent.checked });
+            if (mounted) status.textContent = "Pedido recebido para avaliação. Você também pode conversar pelo WhatsApp.";
+          } catch (error) {
+            if (mounted) status.textContent = error instanceof Error ? error.message : "Não foi possível confirmar o recebimento. Use o WhatsApp.";
+          } finally {
+            if (mounted) submit.disabled = false;
+          }
+        };
+        submit.addEventListener("click", direct);
+        cleanups.push(() => { mounted = false; submit.removeEventListener("click", direct); intake.hidden = true; });
+      }
+
     }
 
     // Âncoras (#sobre, #projetos...): ao abrir a página já com um hash, o navegador salta
