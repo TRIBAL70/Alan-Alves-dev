@@ -54,7 +54,7 @@ export function useHomeBehaviors() {
       cleanups.push(() => form.removeEventListener("submit", onSubmit));
 
       // Optional direct intake. Hidden until a verified API deployment is configured.
-      const endpoint = intakeUrl(import.meta.env.VITE_SKY_CORE_API_URL);
+      const endpoint = intakeUrl(import.meta.env["VITE_SKY_CORE_API_URL"]);
       const intake = form.querySelector<HTMLElement>("[data-crm-intake]");
       const consent = form.querySelector<HTMLInputElement>("[data-crm-consent]");
       const submit = form.querySelector<HTMLButtonElement>("[data-crm-submit]");
