@@ -53,6 +53,7 @@ export function createIntakeClient(base: string, fetcher: typeof fetch = fetch) 
         if (typeof session?.token !== "string" || !session.token) throw new Error("Sessão indisponível.");
         token = session.token;
       }
+      if (!token) throw new Error("Sessão indisponível.");
       const result = await post("/v1/leads", payload, token);
       if (result?.received !== true) throw new Error("O atendimento não confirmou o recebimento.");
       delivered = true;
