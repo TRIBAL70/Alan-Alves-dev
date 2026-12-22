@@ -45,3 +45,6 @@
   height: calc(100% + var(--sky-gptmaker-greeting-height));
   transform: translateY(calc(-1 * var(--sky-gptmaker-greeting-height)));
 }
+
+/* TRIBAL IA — transparent full-body artwork. Existing motion is preserved. */
+.sky-launcher img[src$="tribal-ia.webp"], .ai-mascot-art[src$="tribal-ia.webp"] { object-fit: contain; background: transparent; }
