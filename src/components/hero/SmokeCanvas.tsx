@@ -21,15 +21,19 @@ export function SmokeCanvas() {
       magenta: css.getPropertyValue("--aan-magenta").trim(),
     };
     const palette = [col.blue, col.cyan, col.violet, col.magenta];
-    let w = 0, h = 0, raf = 0;
+    let w = 0,
+      h = 0,
+      raf = 0;
     const mouse = { x: 0, y: 0 };
     let puffs: Puff[] = [];
     let sparks: Spark[] = [];
 
     const resize = () => {
       const dpr = Math.min(window.devicePixelRatio, 1.5);
-      w = c.clientWidth; h = c.clientHeight;
-      c.width = w * dpr; c.height = h * dpr;
+      w = c.clientWidth;
+      h = c.clientHeight;
+      c.width = w * dpr;
+      c.height = h * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const n = w < 700 ? 18 : 34;
       puffs = Array.from({ length: n }, (_, i) => {
@@ -38,21 +42,26 @@ export function SmokeCanvas() {
           x: left ? Math.random() * w * 0.4 : w * 0.55 + Math.random() * w * 0.45,
           y: Math.random() * h,
           r: 80 + Math.random() * 180,
-          hue: left ? (Math.random() < 0.6 ? 0 : 1) : (Math.random() < 0.6 ? 2 : 3),
+          hue: left ? (Math.random() < 0.6 ? 0 : 1) : Math.random() < 0.6 ? 2 : 3,
           sp: 0.00012 + Math.random() * 0.0002,
           ph: Math.random() * 1000,
           a: 0.05 + Math.random() * 0.07,
         };
       });
       sparks = Array.from({ length: w < 700 ? 50 : 110 }, () => ({
-        x: Math.random() * w, y: Math.random() * h, z: Math.random(),
-        vx: (Math.random() - 0.5) * 0.15, vy: -0.05 - Math.random() * 0.15,
-        hue: Math.floor(Math.random() * 4), ph: Math.random() * 6.28,
+        x: Math.random() * w,
+        y: Math.random() * h,
+        z: Math.random(),
+        vx: (Math.random() - 0.5) * 0.15,
+        vy: -0.05 - Math.random() * 0.15,
+        hue: Math.floor(Math.random() * 4),
+        ph: Math.random() * 6.28,
       }));
       if (reduced) draw(0, false);
     };
 
-    const color = (p: string, a: number) => `color-mix(in oklab, ${p} ${Math.round(a * 100)}%, transparent)`;
+    const color = (p: string, a: number) =>
+      `color-mix(in oklab, ${p} ${Math.round(a * 100)}%, transparent)`;
     const blobs = palette.map((p) => {
       const b = document.createElement("canvas");
       b.width = b.height = 256;
@@ -84,12 +93,24 @@ export function SmokeCanvas() {
         ctx.restore();
       }
       for (const s of sparks) {
-        if (loop) { s.x += s.vx * (0.5 + s.z); s.y += s.vy * (0.5 + s.z); }
-        if (s.y < -5) { s.y = h + 5; s.x = Math.random() * w; }
+        if (loop) {
+          s.x += s.vx * (0.5 + s.z);
+          s.y += s.vy * (0.5 + s.z);
+        }
+        if (s.y < -5) {
+          s.y = h + 5;
+          s.x = Math.random() * w;
+        }
         const tw = (Math.sin(t * 0.002 + s.ph) + 1) / 2;
         ctx.globalAlpha = tw * (0.3 + s.z * 0.7);
         const size = 0.6 + s.z * 1.8;
-        ctx.drawImage(blobs[s.hue]!, s.x + mouse.x * s.z * 20 - size * 3, s.y + mouse.y * s.z * 14 - size * 3, size * 6, size * 6);
+        ctx.drawImage(
+          blobs[s.hue]!,
+          s.x + mouse.x * s.z * 20 - size * 3,
+          s.y + mouse.y * s.z * 14 - size * 3,
+          size * 6,
+          size * 6,
+        );
       }
       ctx.globalAlpha = 1;
       if (loop) raf = requestAnimationFrame((n) => draw(n));
@@ -112,5 +133,7 @@ export function SmokeCanvas() {
     };
   }, []);
 
-  return <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />;
+  return (
+    <canvas ref={ref} aria-hidden className="pointer-events-none absolute inset-0 h-full w-full" />
+  );
 }
