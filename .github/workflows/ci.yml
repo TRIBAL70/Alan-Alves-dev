@@ -32,7 +32,7 @@ jobs:
             echo "Erros de tipo nos arquivos do hero"; exit 1
           fi
       - name: Lint dos arquivos do hero
-        run: bunx eslint src/components/hero/Hero.tsx src/components/hero/effects src/glass/useGlassSite.ts src/test/hero.test.tsx
+        run: bunx eslint src/components/hero src/components/icons src/components/effects src/components/motion src/components/portfolio src/components/sections src/hooks/use-canvas-loop.ts src/glass src/test/hero.test.tsx src/test/experience.test.tsx
       - name: Verificar integridade da arte aprovada do Digital Portal
         if: always()
         run: |
