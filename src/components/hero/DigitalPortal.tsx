@@ -1,95 +1,211 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, MessageCircle, Monitor, Layers, Cpu, Smartphone, Database, Settings, Pause, Play, ChevronDown } from "lucide-react";
+import { ArrowRight, ChevronDown, Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { PortalCanvas } from "@/components/effects/PortalCanvas";
+import { NeonGlassIcon } from "@/components/icons/NeonGlassIcon";
+import { WhatsAppGlyph, type NeonIconName } from "@/components/icons/glyphs";
+import { useQuality } from "@/glass/quality";
 import "./digital-portal.css";
 
-const CONTACT = "https://wa.me/5551999938323?text=Ol%C3%A1%20Alan!%20Vi%20seu%20site%20e%20quero%20criar%20meu%20projeto.";
-const services = [{label:"Sites",Icon:Monitor},{label:"SaaS",Icon:Layers},{label:"IA",Icon:Cpu},{label:"Apps",Icon:Smartphone},{label:"CRM",Icon:Database},{label:"Automação",Icon:Settings}];
+const CONTACT =
+  "https://wa.me/5551999938323?text=Ol%C3%A1%20Alan!%20Vi%20seu%20site%20e%20quero%20criar%20meu%20projeto.";
+const SERVICES: Array<{ label: string; icon: NeonIconName }> = [
+  { label: "Sites", icon: "sites" },
+  { label: "SaaS", icon: "saas" },
+  { label: "IA", icon: "ia" },
+  { label: "Apps", icon: "apps" },
+  { label: "CRM", icon: "crm" },
+  { label: "Automação", icon: "automacoes" },
+];
+/** Arquivo original aprovado. As versões AVIF são a mesma arte, apenas recodificada. */
 export const PORTAL_ART = "/assets/alan-digital-portal.png";
 
 export function DigitalPortal() {
   const root = useRef<HTMLElement>(null);
   const artwork = useRef<HTMLImageElement>(null);
-  const [ready,setReady] = useState(false);
-  const [paused,setPaused] = useState(false);
-  const [visible,setVisible] = useState(false);
-  const [reduced,setReduced] = useState(false);
+  const pointer = useRef({ x: 0, y: 0 });
+  const [art, setArt] = useState<"pending" | "ready" | "error">("pending");
+  const [paused, setPaused] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const { level, profile, reducedMotion } = useQuality();
+
   useEffect(() => {
-    if (artwork.current?.complete && artwork.current.naturalWidth > 0) setReady(true);
-    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-    const syncMotion = () => setReduced(mq?.matches ?? false);
-    syncMotion();
-    mq?.addEventListener?.("change",syncMotion);
-    let intersecting = true;
-    const syncVisibility = () => setVisible(intersecting && !document.hidden);
-    syncVisibility();
-    const observer = typeof IntersectionObserver !== "undefined" ? new IntersectionObserver(([entry]) => {
-      intersecting = !!entry?.isIntersecting;
-      syncVisibility();
-    },{threshold:0.1}) : null;
-    if(root.current) observer?.observe(root.current);
-    document.addEventListener("visibilitychange",syncVisibility);
+    const img = artwork.current;
+    // A imagem pode ter terminado (ou falhado) antes da hidratação.
+    if (img?.complete && img.getAttribute("src")) {
+      if (img.naturalWidth > 0) setArt("ready");
+      else if (img.currentSrc) setArt("error");
+    }
+    let onScreen = true;
+    const sync = () => setVisible(onScreen && !document.hidden);
+    sync();
+    const html = document.documentElement;
+    const observer =
+      typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            ([entry]) => {
+              onScreen = !!entry?.isIntersecting;
+              // No celular, os botões flutuantes esperam o cabeçalho sair para não cobri-lo.
+              html.toggleAttribute("data-hero-visible", (entry?.intersectionRatio ?? 0) > 0.3);
+              sync();
+            },
+            { threshold: [0, 0.1, 0.3, 0.5] },
+          )
+        : null;
+    if (root.current) observer?.observe(root.current);
+    document.addEventListener("visibilitychange", sync);
     return () => {
       observer?.disconnect();
-      mq?.removeEventListener?.("change",syncMotion);
-      document.removeEventListener("visibilitychange",syncVisibility);
+      html.removeAttribute("data-hero-visible");
+      document.removeEventListener("visibilitychange", sync);
     };
-  },[]);
-  const motion = visible && !paused && !reduced;
+  }, []);
+
+  const motion = visible && !paused && !reducedMotion;
+
+  // Cursor Reactive Energy: só com mouse e fora do modo Eco.
   useEffect(() => {
     const node = root.current;
-    if (!node || !motion) return;
+    if (!node || !motion || !profile.pointerFx) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     let frame = 0;
-    const update = () => {
-      frame = 0;
-      const rect = node.getBoundingClientRect();
-      const progress = Math.max(0, Math.min(1, -rect.top / Math.max(rect.height, 1)));
-      node.style.setProperty("--dp-scroll", String(progress));
+    const move = (e: PointerEvent) => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const r = node.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width;
+        const y = (e.clientY - r.top) / r.height;
+        pointer.current = { x: x * 2 - 1, y: y * 2 - 1 };
+        node.style.setProperty("--dp-mx", `${e.clientX - r.left}px`);
+        node.style.setProperty("--dp-my", `${e.clientY - r.top}px`);
+        node.dataset["pointer"] = "on";
+      });
     };
-    const queue = () => { if (!frame) frame = requestAnimationFrame(update); };
-    queue();
-    window.addEventListener("scroll", queue, { passive: true });
-    return () => { window.removeEventListener("scroll", queue); cancelAnimationFrame(frame); node.style.removeProperty("--dp-scroll"); };
-  }, [motion]);
+    const leave = () => {
+      cancelAnimationFrame(frame);
+      pointer.current = { x: 0, y: 0 };
+      delete node.dataset["pointer"];
+    };
+    node.addEventListener("pointermove", move, { passive: true });
+    node.addEventListener("pointerleave", leave);
+    return () => {
+      leave();
+      node.removeEventListener("pointermove", move);
+      node.removeEventListener("pointerleave", leave);
+    };
+  }, [motion, profile.pointerFx]);
+
   return (
-    <section ref={root} id="inicio" className="dp-hero" data-ready={ready} data-motion={motion} aria-label="Alan Alves Dev — Digital Portal">
+    <section
+      ref={root}
+      id="inicio"
+      className="dp-hero"
+      data-ready={art === "ready"}
+      data-art={art}
+      data-motion={motion}
+      aria-label="Alan Alves Dev — Digital Portal"
+    >
       <div className="dp-stage" aria-hidden="true">
         <div className="dp-scene">
-          <img ref={artwork} className="dp-art" src={PORTAL_ART} width={1672} height={941} alt="" fetchPriority="high" onLoad={()=>setReady(true)} onError={()=>setReady(false)}/>
-          <div className="dp-fallback"><span>AA</span></div>
-          <svg className="dp-fx" viewBox="0 0 1648 928" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="dp-beam" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#c6f8ff" stopOpacity=".8"/><stop offset="1" stopColor="#008cff" stopOpacity="0"/></linearGradient>
-              <radialGradient id="dp-glow"><stop stopColor="#8cefff" stopOpacity=".7"/><stop offset="1" stopColor="#00aaff" stopOpacity="0"/></radialGradient>
-            </defs>
-            <ellipse className="dp-breathe" cx="1223" cy="647" rx="160" ry="42" fill="url(#dp-glow)"/>
-            <rect className="dp-beam" x="1212" y="130" width="23" height="515" fill="url(#dp-beam)"/>
-            <ellipse className="dp-orbit" cx="1225" cy="407" rx="282" ry="255" fill="none" stroke="#52dcff" strokeWidth="3" pathLength="100"/>
-            <ellipse className="dp-ripple dp-ripple-a" cx="1224" cy="650" rx="112" ry="29"/>
-            <ellipse className="dp-ripple dp-ripple-b" cx="1224" cy="650" rx="112" ry="29"/>
-            <path className="dp-current" d="M1224 708 L1120 763 L925 778 L808 858 L595 887" pathLength="100"/>
-            <path className="dp-current dp-current-b" d="M1260 708 L1382 771 L1510 797 L1648 859" pathLength="100"/>
-            <path className="dp-horizon" d="M792 330 Q915 83 1315 104" pathLength="100"/>
-            {Array.from({length:26},(_,i)=><circle key={i} className="dp-particle" cx={1198+(i*37)%54} cy={641-(i*53)%430} r={i%3===0?1.8:0.9} style={{animationDelay:`-${i*.31}s`}}/>)}
-            <path className="dp-scroll-current" d="M1224 702 C1120 764 1000 768 890 804 S670 878 560 922" pathLength="100"/>
-            <path className="dp-scan" d="M1463 192 h112 M1463 196 h65" stroke="#55eaff" strokeWidth="1.3"/>
-          </svg>
+          <picture>
+            <source
+              media="(max-width: 1023px)"
+              type="image/avif"
+              srcSet="/assets/alan-digital-portal-m.avif"
+            />
+            <source type="image/avif" srcSet="/assets/alan-digital-portal.avif" />
+            <img
+              ref={artwork}
+              className="dp-art"
+              src={PORTAL_ART}
+              width={1672}
+              height={941}
+              alt=""
+              fetchPriority="high"
+              onLoad={() => setArt("ready")}
+              onError={() => setArt("error")}
+            />
+          </picture>
+          <div className="dp-fallback">
+            <span>AA</span>
+          </div>
+          <div className="dp-fx">
+            {art === "ready" && level !== "eco" && !reducedMotion && (
+              <PortalCanvas
+                active={motion}
+                density={profile.particles}
+                maxDpr={profile.maxDpr}
+                fps={level === "standard" ? 30 : 60}
+                pointer={pointer}
+              />
+            )}
+            <span className="dp-stars" />
+            <span className="dp-stars dp-stars--b" />
+            <span className="dp-fog dp-fog--a" />
+            <span className="dp-fog dp-fog--b" />
+            <span className="dp-sweep dp-sweep--mono" />
+            <span className="dp-sweep dp-sweep--title" />
+            <span className="dp-sweep dp-sweep--dev" />
+          </div>
         </div>
+        <span className="dp-spotlight" />
       </div>
       <div className="dp-copy">
         <p className="dp-kicker dp-real-text">Desenvolvedor • Designer • Experiências digitais</p>
-        <h1 className="dp-title dp-real-text">ALAN ALVES <span>DEV</span></h1>
-        <p className="dp-lead dp-real-text">Não criamos apenas sites.<br/>Transformamos ideias em experiências digitais.</p>
+        <h1 className="dp-title dp-real-text">
+          ALAN ALVES <span>DEV</span>
+        </h1>
+        <p className="dp-lead dp-real-text">
+          Não criamos apenas sites.
+          <br />
+          Transformamos ideias em experiências digitais.
+        </p>
         <div className="dp-actions">
-          <Link to="/" hash="projetos" className="dp-button dp-primary"><span><ArrowRight aria-hidden="true"/>Ver Projetos</span></Link>
-          <a href={CONTACT} target="_blank" rel="noopener noreferrer" className="dp-button dp-secondary"><span><MessageCircle aria-hidden="true"/>Falar no WhatsApp</span></a>
+          <Link to="/" hash="projetos" className="dp-button dp-primary">
+            <span>
+              <ArrowRight aria-hidden="true" />
+              Ver Projetos
+            </span>
+          </Link>
+          <a
+            href={CONTACT}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="dp-button dp-secondary"
+          >
+            <span>
+              <WhatsAppGlyph />
+              Falar no WhatsApp
+            </span>
+          </a>
         </div>
-        <div className="dp-services" aria-label="Especialidades">
-          {services.map(({label,Icon})=><Link key={label} to="/" hash="servicos" className="dp-service"><span><Icon aria-hidden="true"/>{label}</span></Link>)}
+        <div className="dp-services" role="group" aria-label="Especialidades">
+          {SERVICES.map(({ label, icon }) => (
+            <Link key={label} to="/" hash="servicos" className="dp-service">
+              <span>
+                <NeonGlassIcon name={icon} size={40} />
+                {label}
+              </span>
+            </Link>
+          ))}
         </div>
       </div>
-      <Link className="dp-scroll" to="/" hash="projetos" aria-label="Explorar projetos"><ChevronDown aria-hidden="true"/></Link>
-      {!reduced && <button className="dp-pause" type="button" aria-label={paused?"Reproduzir animação":"Pausar animação"} aria-pressed={paused} onClick={()=>setPaused(p=>!p)}>{paused?<Play size={15}/>:<Pause size={15}/>}</button>}
+      <div className="dp-controls">
+        <Link className="dp-scroll" to="/" hash="projetos" aria-label="Explorar projetos">
+          <ChevronDown aria-hidden="true" />
+        </Link>
+        {!reducedMotion && (
+          <button
+            className="dp-pause"
+            type="button"
+            aria-label={paused ? "Reproduzir animação" : "Pausar animação"}
+            aria-pressed={paused}
+            onClick={() => setPaused((p) => !p)}
+          >
+            {paused ? <Play size={15} /> : <Pause size={15} />}
+          </button>
+        )}
+      </div>
     </section>
   );
 }

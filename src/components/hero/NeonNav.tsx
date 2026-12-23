@@ -1,22 +1,56 @@
+import { NeonGlassIcon } from "@/components/icons/NeonGlassIcon";
+import { WhatsAppGlyph, type NeonIconName } from "@/components/icons/glyphs";
+import { ScrollProgress } from "@/components/motion/ScrollProgress";
+import { WhatsAppButton } from "@/glass/components/PremiumButton";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, Menu, MessageCircle, X } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { QualityInline } from "@/glass/components/QualitySwitcher";
 // Approved 3D wordmark; the existing navigation and hero remain unchanged.
 const icon = "/assets/alan-alves-dev-header-3d.svg?v=1";
-const NAV = [
-  { hash: "inicio", label: "Início" }, { hash: "sobre", label: "Sobre" },
-  { hash: "servicos", label: "Serviços" }, { hash: "robo", label: "Robô de IA" },
-  { hash: "projetos", label: "Projetos" }, { hash: "processo", label: "Processo" },
-  { hash: "depoimentos", label: "Depoimentos" }, { hash: "contato", label: "Contato" },
-] as const;
-const CONTACT_URL = "https://wa.me/5551999938323?text=Ol%C3%A1%20Alan!%20Vi%20seu%20site%20e%20quero%20criar%20meu%20projeto.";
+const NAV: ReadonlyArray<{ hash: string; label: string; icon: NeonIconName }> = [
+  { hash: "inicio", label: "Início", icon: "inicio" },
+  { hash: "sobre", label: "Sobre", icon: "sobre" },
+  { hash: "servicos", label: "Serviços", icon: "servicos" },
+  { hash: "robo", label: "Robô de IA", icon: "robo" },
+  { hash: "projetos", label: "Projetos", icon: "projetos" },
+  { hash: "processo", label: "Processo", icon: "processo" },
+  { hash: "depoimentos", label: "Depoimentos", icon: "depoimentos" },
+  { hash: "contato", label: "Contato", icon: "contato" },
+];
+const CONTACT_URL =
+  "https://wa.me/5551999938323?text=Ol%C3%A1%20Alan!%20Vi%20seu%20site%20e%20quero%20criar%20meu%20projeto.";
 
-type ItemProps = { hash: string; className: string; onClick?: () => void; children: React.ReactNode; itemRef?: (el: HTMLAnchorElement | null) => void; current?: boolean };
+type ItemProps = {
+  hash: string;
+  className: string;
+  onClick?: () => void;
+  children: React.ReactNode;
+  itemRef?: (el: HTMLAnchorElement | null) => void;
+  current?: boolean;
+};
 function NavItem({ hash, className, onClick, children, itemRef, current }: ItemProps) {
-  const aria = current ? ("location" as const) : undefined;
-  if (hash === "robo") return <Link ref={itemRef} to="/robo-whatsapp" className={className} onClick={onClick} aria-current={aria}>{children}</Link>;
-  return <Link ref={itemRef} to="/" hash={hash} className={className} onClick={onClick} aria-current={aria}>{children}</Link>;
+  // Sem includeHash, o roteador marcaria todos os links da página como "página atual".
+  const shared = {
+    ref: itemRef,
+    className,
+    onClick,
+    "data-current": current || undefined,
+    activeOptions: { includeHash: true },
+    activeProps: { "aria-current": undefined },
+    "aria-current": current ? ("location" as const) : undefined,
+  };
+  if (hash === "robo")
+    return (
+      <Link to="/robo-whatsapp" {...shared}>
+        {children}
+      </Link>
+    );
+  return (
+    <Link to="/" hash={hash} {...shared}>
+      {children}
+    </Link>
+  );
 }
 
 // Indicador deslizante do item ativo (vidro líquido), medido no layout real.
@@ -44,11 +78,35 @@ export function NeonNav() {
   const [scrolled, setScrolled] = useState(false);
   const [active, setActive] = useState("inicio");
   const [open, setOpen] = useState(false);
+  // O menu continua montado durante a animação de saída.
+  const [closing, setClosing] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const close = () => {
+    if (!open || closing) return;
+    setClosing(true);
+    window.setTimeout(() => {
+      setOpen(false);
+      setClosing(false);
+    }, 200);
+  };
+  const closeRef = useRef(close);
+  closeRef.current = close;
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      closeRef.current();
+      toggle.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 20);
-      const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
+      const atEnd =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4;
       if (atEnd && document.getElementById("contato")) return setActive("contato");
       let current = "";
       const line = window.innerHeight * 0.45;
@@ -58,51 +116,133 @@ export function NeonNav() {
       }
       if (current) setActive(current);
     };
+    let raf = 0;
+    const queue = () => {
+      if (!raf)
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          onScroll();
+        });
+    };
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+    };
   }, []);
 
   const href = CONTACT_URL;
   const { box, register } = useIndicator(active);
 
   return (
-    <header data-scrolled={scrolled} className="aan-nav ag-nav fixed inset-x-0 top-0 z-50 font-aan-sans text-aan-white">
-      <div className={`ag-nav-shell${scrolled || open ? " ag-glass ag-glass--dark ag-refract" : ""}`}>
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
-        <Link to="/" hash="inicio" className="flex min-w-0 items-center lg:shrink-0" aria-label="Alan Alves Dev — início">
-          <img src={icon} alt="Alan Alves Dev" width={360} height={65} className="block h-auto w-[190px] max-w-full object-contain sm:w-[205px] lg:w-[170px] xl:w-[205px]" decoding="async" />
-        </Link>
-        <nav aria-label="Navegação principal" className="ag-nav-links hidden items-center gap-0.5 xl:gap-1.5 lg:flex">
-          <span className="ag-nav-indicator" aria-hidden="true" style={{ width: box?.w ?? 0, transform: `translateX(${box?.x ?? 0}px)`, opacity: box ? 1 : 0 }} />
-          {NAV.map((n) => (
-            <NavItem key={n.hash} hash={n.hash} itemRef={register(n.hash)} current={active === n.hash}
-              className={`ag-nav-link text-sm transition-colors hover:text-aan-cyan ${active === n.hash ? "text-aan-cyan" : "text-aan-white"}`}>
-              {n.label}
-            </NavItem>
-          ))}
-        </nav>
-        <a href={href} target="_blank" rel="noopener noreferrer"
-          className="aan-border aan-glow-hover group hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-5 py-2 font-aan-display text-xs font-bold tracking-wider text-aan-cyan sm:inline-flex lg:max-xl:size-10 lg:max-xl:justify-center lg:max-xl:p-0">
-          <span className="lg:max-xl:sr-only">VAMOS CONVERSAR</span>
-          <MessageCircle className="hidden size-4 lg:max-xl:block" aria-hidden="true" />
-          <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 lg:max-xl:hidden" />
-        </a>
-        <button type="button" aria-label={open ? "Fechar menu" : "Abrir menu"} aria-expanded={open} className="grid size-10 place-items-center rounded-full text-aan-cyan lg:hidden" onClick={() => setOpen(!open)}>
-          {open ? <X /> : <Menu />}
-        </button>
-      </div>
+    <header
+      data-scrolled={scrolled}
+      className="aan-nav ag-nav fixed inset-x-0 top-0 z-50 font-aan-sans text-aan-white"
+    >
+      <div
+        className={`ag-nav-shell${scrolled || open ? " ag-glass ag-glass--dark ag-refract" : ""}`}
+      >
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 lg:px-8">
+          <Link
+            to="/"
+            hash="inicio"
+            className="flex min-w-0 items-center lg:shrink-0"
+            aria-label="Alan Alves Dev — início"
+          >
+            <img
+              src={icon}
+              alt="Alan Alves Dev"
+              width={360}
+              height={65}
+              className="block h-auto w-[190px] max-w-full object-contain sm:w-[205px] lg:w-[170px] xl:w-[205px]"
+              decoding="async"
+            />
+          </Link>
+          <nav
+            aria-label="Navegação principal"
+            className="ag-nav-links hidden items-center gap-0.5 xl:gap-1.5 lg:flex"
+          >
+            <span
+              className="ag-nav-indicator"
+              aria-hidden="true"
+              style={{
+                width: box?.w ?? 0,
+                transform: `translateX(${box?.x ?? 0}px)`,
+                opacity: box ? 1 : 0,
+              }}
+            />
+            {NAV.map((n) => (
+              <NavItem
+                key={n.hash}
+                hash={n.hash}
+                itemRef={register(n.hash)}
+                current={active === n.hash}
+                className={`ag-nav-link text-sm transition-colors hover:text-aan-cyan ${active === n.hash ? "text-aan-cyan" : "text-aan-white"}`}
+              >
+                {n.label}
+              </NavItem>
+            ))}
+          </nav>
+          <a
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="aan-border aan-glow-hover group hidden shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-5 py-2 font-aan-display text-xs font-bold tracking-wider text-aan-cyan sm:inline-flex lg:max-xl:size-10 lg:max-xl:justify-center lg:max-xl:p-0"
+          >
+            <span className="lg:max-xl:sr-only">VAMOS CONVERSAR</span>
+            <WhatsAppGlyph className="hidden size-4 lg:max-xl:block" />
+            <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 lg:max-xl:hidden" />
+          </a>
+          <button
+            ref={toggle}
+            type="button"
+            aria-label={open && !closing ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={open && !closing}
+            aria-controls="ag-nav-mobile"
+            data-open={open && !closing}
+            className="ag-burger lg:hidden"
+            onClick={() => (open ? close() : setOpen(true))}
+          >
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+            <span aria-hidden="true" />
+          </button>
+        </div>
+        <ScrollProgress />
       </div>
       {open && (
-        <nav aria-label="Menu no celular" className="ag-nav-mobile ag-glass ag-glass--dark flex flex-col gap-1 lg:hidden">
-          {NAV.map((n) => (
-            <NavItem key={n.hash} hash={n.hash} onClick={() => setOpen(false)} current={active === n.hash}
-              className={`rounded-xl px-3 py-2.5 ${active === n.hash ? "bg-[rgb(0_191_255/0.12)] text-aan-cyan" : ""}`}>{n.label}</NavItem>
-          ))}
-          <a href={href} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="px-3 py-2.5 font-aan-display text-xs font-bold tracking-wider text-aan-cyan sm:hidden">
+        <nav
+          id="ag-nav-mobile"
+          aria-label="Menu no celular"
+          data-closing={closing || undefined}
+          className="ag-nav-mobile ag-glass ag-glass--dark lg:hidden"
+        >
+          <div className="ag-nav-grid">
+            {NAV.map((n) => (
+              <NavItem
+                key={n.hash}
+                hash={n.hash}
+                onClick={close}
+                current={active === n.hash}
+                className="ag-nav-tile"
+              >
+                <NeonGlassIcon name={n.icon} size={38} active={active === n.hash} />
+                {n.label}
+              </NavItem>
+            ))}
+          </div>
+          <WhatsAppButton
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={close}
+            className="ag-nav-whats"
+          >
             VAMOS CONVERSAR
-          </a>
+          </WhatsAppButton>
           <QualityInline />
         </nav>
       )}
