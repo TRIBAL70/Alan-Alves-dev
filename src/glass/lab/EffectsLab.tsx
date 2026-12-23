@@ -20,6 +20,7 @@ import {
 } from "../components/Primitives";
 import { GlassModal } from "../components/GlassModal";
 import { ParticleLogo } from "../components/ParticleLogo";
+import { EffectCatalog } from "./EffectCatalog";
 import { QUALITY_LABELS, useQuality, type QualityPreference } from "../quality";
 
 const CrystalLogo = lazy(() => import("../components/CrystalLogo"));
@@ -396,6 +397,8 @@ export default function EffectsLab() {
             <p>Vidro escuro líquido com reflexos azuis.</p>
           </GlassModal>
         </Panel>
+
+        <EffectCatalog />
       </main>
     </div>
   );

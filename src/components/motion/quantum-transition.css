@@ -1,0 +1,46 @@
+::view-transition-group(*) {
+  animation-duration: 0.42s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.24s;
+}
+/* quem entra no filtro se materializa em faixas de leitura; quem sai se dissolve */
+::view-transition-new(.pj-card):only-child {
+  animation: qt-scan 0.46s ease-out both;
+  -webkit-mask-image: repeating-linear-gradient(
+    180deg,
+    #000 0 var(--qt-band),
+    transparent var(--qt-band) 14px
+  );
+  mask-image: repeating-linear-gradient(
+    180deg,
+    #000 0 var(--qt-band),
+    transparent var(--qt-band) 14px
+  );
+}
+::view-transition-old(.pj-card):only-child {
+  animation: qt-out 0.22s ease-in both;
+}
+@property --qt-band {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 14px;
+}
+@keyframes qt-scan {
+  from {
+    --qt-band: 0px;
+    opacity: 0;
+  }
+  to {
+    --qt-band: 14px;
+    opacity: 1;
+  }
+}
+@keyframes qt-out {
+  to {
+    opacity: 0;
+    scale: 0.94;
+  }
+}

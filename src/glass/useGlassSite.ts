@@ -1,12 +1,5 @@
 import { useEffect } from "react";
-import {
-  bindMagnetic,
-  bindRipple,
-  bindSpecular,
-  bindSpotlight,
-  bindTilt,
-  observeReveal,
-} from "./interactions";
+import { bindRipple, bindSpecular, bindSpotlight, bindTilt, observeReveal } from "./interactions";
 import { useQuality } from "./quality";
 
 /**
@@ -24,11 +17,7 @@ export function useGlassSite() {
 
     // 1) Botões de metal líquido (CTAs das seções). Os botões do hero têm estilo próprio,
     //    sem o reflexo metálico, para não exagerar o brilho sobre o texto.
-    const metal = Array.from(
-      document.querySelectorAll<HTMLElement>(
-        "main a.bg-gradient-btn, #contato button.bg-gradient-btn, #contato button[type='submit']",
-      ),
-    );
+    const metal = Array.from(document.querySelectorAll<HTMLElement>("main a.bg-gradient-btn"));
     document
       .querySelectorAll<HTMLElement>("#inicio .tx-btn")
       .forEach((el) => offs.push(bindRipple(el)));
@@ -38,20 +27,12 @@ export function useGlassSite() {
       offs.push(bindRipple(el));
       if (!eco) offs.push(bindSpecular(el));
     });
-    // ímã só nos CTAs grandes das seções (no hero os botões não se deslocam)
-    if (!eco) {
-      document
-        .querySelectorAll<HTMLElement>(
-          "#robo a.bg-gradient-btn.px-6, #contato button.bg-gradient-btn",
-        )
-        .forEach((el) => offs.push(bindMagnetic(el, 0.14)));
-    }
 
     // 2) Portfólio holográfico
     if (!eco) {
       document
         .querySelectorAll<HTMLElement>("#projetos article")
-        .forEach((a) => offs.push(bindTilt(a, { max: 7 })));
+        .forEach((a) => offs.push(bindTilt(a, { max: 5 })));
     }
 
     // 3) Spotlight nos cartões de vidro
@@ -64,7 +45,7 @@ export function useGlassSite() {
     // 4) Revelação ao rolar + linhas de energia entre seções
     if (!reducedMotion) {
       const targets = main.querySelectorAll<HTMLElement>(
-        "section:not(#inicio) > .mb-10, section:not(#inicio) > div > .mb-10, section:not(#inicio) > div > div > .mb-10, #servicos .grid > *, #robo .grid > div > .grid > *, #processo .grid > *, #depoimentos .grid > *, #projetos .portfolio-neon-rail, #projetos > .overflow-x-auto, #tecnologias .space-y-5 > *",
+        "section:not(#inicio) > .mb-10, section:not(#inicio) > div > .mb-10, section:not(#inicio) > div > div > .mb-10, #servicos .grid > *, #robo .grid > div > .grid > *, #processo .pf-step, #depoimentos .tm-card, #projetos .pj-stage, #tecnologias .space-y-5 > *",
       );
       offs.push(observeReveal(targets));
     }

@@ -3,6 +3,9 @@
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @source "../components/hero";
 @source "../glass";
+/* Estes utilitários já existem em public/assets/site.css, que carrega antes. Reemiti-los aqui
+   fazia ".hidden" ou ".h-full" vencer "md:block" ou "md:h-px" e quebrava seções no desktop. */
+@source not inline("{-translate-x-1/2,-translate-y-1/2,absolute,block,fixed,flex,flex-col,font-bold,font-semibold,gap-0.5,gap-1,gap-2,gap-4,grid,h-auto,h-full,hidden,inline,inline-flex,inset-0,inset-x-0,items-center,justify-between,justify-center,left-1/2,max-w-7xl,min-w-0,mt-1,mt-4,mx-auto,object-contain,outline-none,overflow-hidden,p-6,place-items-center,pointer-events-none,px-3,px-4,py-2,py-3.5,relative,right-4,rounded-3xl,rounded-full,rounded-xl,shrink-0,size-4,text-lg,text-sm,text-xl,text-xs,top-0,top-1/2,top-4,tracking-wider,transform,transition,transition-colors,transition-transform,w-full,whitespace-nowrap,z-50}");
 /* ===================================================================
  * Alan Alves — Neon header (NeonNav + HeroSection). Isolated under aan-.
  * Ported from the Pixel-Perfect Build project.

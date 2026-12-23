@@ -1,0 +1,223 @@
+/* Botões premium. O texto fica sempre acima dos reflexos para manter o contraste. */
+.pbtn {
+  --pb-light: 0 191 255;
+  --ag-mx: 50%;
+  --ag-my: 0%;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0.7rem 1.35rem;
+  border: 0;
+  border-radius: 14px;
+  color: #f4f8ff;
+  font-weight: 600;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  background: #081525;
+  transition:
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.3s,
+    filter 0.3s;
+}
+.pbtn--sm {
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  font-size: 0.8rem;
+  border-radius: 12px;
+}
+.pbtn--lg {
+  min-height: 54px;
+  padding: 0.95rem 1.75rem;
+  font-size: 0.95rem;
+}
+.pbtn-label {
+  position: relative;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+}
+.pbtn-label svg {
+  width: 1.2em;
+  height: 1.2em;
+  flex: none;
+}
+/* luz sob o cursor */
+.pbtn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    110px 70px at var(--ag-mx) var(--ag-my),
+    rgb(165 232 255 / 0.4),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.pbtn:hover::before {
+  opacity: 1;
+}
+.pbtn.ag-magnetic {
+  transform: translate3d(var(--ag-tx, 0), var(--ag-ty, 0), 0);
+}
+.pbtn:focus-visible {
+  outline: 2px solid #f4f8ff;
+  outline-offset: 3px;
+}
+.pbtn:active:not(:disabled) {
+  transform: translate3d(var(--ag-tx, 0), var(--ag-ty, 0), 0) scale(0.965);
+  transition-duration: 0.08s;
+}
+.pbtn:disabled,
+.pbtn[aria-disabled="true"] {
+  cursor: not-allowed;
+  filter: saturate(0.35) brightness(0.75);
+}
+.pbtn[aria-busy="true"] {
+  cursor: progress;
+  filter: none;
+}
+
+/* Magnetic Liquid: volume de vidro azul preenchido */
+.pbtn--liquid {
+  background: linear-gradient(180deg, #1487ea 0%, #0465cf 46%, #0350a8 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(244 248 255 / 0.65),
+    inset 0 -10px 18px -8px rgb(0 229 255 / 0.55),
+    0 8px 24px -10px rgb(0 123 255 / 0.9);
+}
+.pbtn--liquid:hover {
+  box-shadow:
+    inset 0 1px 0 rgb(244 248 255 / 0.8),
+    inset 0 -14px 22px -8px rgb(0 229 255 / 0.75),
+    0 12px 32px -10px rgb(0 191 255 / 0.95);
+}
+
+/* Neon Glass: contorno de luz sobre vidro escuro */
+.pbtn--glass {
+  background: linear-gradient(180deg, rgb(165 232 255 / 0.13), rgb(8 21 37 / 0.75) 45%);
+  box-shadow:
+    inset 0 1px 0 rgb(244 248 255 / 0.3),
+    inset 0 0 0 1px rgb(var(--pb-light) / 0.45);
+}
+.pbtn--glass:hover {
+  box-shadow:
+    inset 0 1px 0 rgb(244 248 255 / 0.45),
+    inset 0 0 0 1px rgb(0 229 255 / 0.9),
+    0 0 22px -4px rgb(var(--pb-light) / 0.75);
+}
+
+/* Electric Border: descarga percorrendo a borda (recortada por máscara) */
+.pbtn--electric {
+  background: linear-gradient(180deg, rgb(0 123 255 / 0.2), #051120 60%);
+  box-shadow: inset 0 0 0 1px rgb(0 123 255 / 0.4);
+}
+.pbtn--electric::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--ag-ang),
+    transparent 0 60%,
+    #007bff 74%,
+    #00e5ff 84%,
+    #f4f8ff 88%,
+    transparent 92%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  animation: ag-spin-ang 3.6s linear infinite;
+}
+.pbtn--electric:hover {
+  box-shadow:
+    inset 0 0 0 1px rgb(0 191 255 / 0.75),
+    0 0 26px -4px rgb(0 191 255 / 0.85);
+}
+
+/* Metallic CTA: aço escovado claro com texto escuro */
+.pbtn--metal {
+  color: #04101f;
+  background: linear-gradient(180deg, #f4f8ff 0%, #b9c9dc 42%, #8fa5bf 52%, #dce8f5 100%);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    inset 0 -1px 0 rgb(8 21 37 / 0.6),
+    0 10px 26px -12px rgb(165 232 255 / 0.8);
+}
+.pbtn--metal::after,
+.pbtn--whatsapp::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: -10% auto -10% 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.75), transparent);
+  transform: translateX(-160%) skewX(-18deg);
+}
+.pbtn--metal:hover::after,
+.pbtn--whatsapp:hover::after {
+  transform: translateX(480%) skewX(-18deg);
+  transition: transform 0.8s ease-out;
+}
+
+/* WhatsApp: verde da ação, com pulso no ícone ao apontar */
+.pbtn--whatsapp {
+  background: linear-gradient(180deg, #0c8f5c, #076b48 60%, #05553b);
+  box-shadow:
+    inset 0 1px 0 rgb(244 248 255 / 0.5),
+    inset 0 -10px 18px -8px rgb(52 245 160 / 0.55),
+    0 8px 24px -10px rgb(20 200 130 / 0.8);
+}
+.pbtn--whatsapp::after {
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.3), transparent);
+}
+.pbtn--whatsapp:hover {
+  box-shadow:
+    inset 0 1px 0 rgb(244 248 255 / 0.6),
+    inset 0 -12px 20px -8px rgb(52 245 160 / 0.8),
+    0 12px 30px -10px rgb(52 245 160 / 0.85);
+}
+.pbtn--whatsapp:hover svg {
+  animation: pbtn-ring 0.6s ease-in-out;
+}
+@keyframes pbtn-ring {
+  25% {
+    transform: rotate(-14deg) scale(1.12);
+  }
+  60% {
+    transform: rotate(11deg) scale(1.08);
+  }
+}
+html[data-ag-quality="eco"] .pbtn--electric::after,
+html[data-ag-motion="reduced"] .pbtn--electric::after {
+  animation: none;
+  background: #00bfff;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pbtn,
+  .pbtn svg,
+  .pbtn::after {
+    transition: none !important;
+    animation: none !important;
+    transform: none !important;
+  }
+}

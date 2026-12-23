@@ -80,6 +80,10 @@ export function GlassDefs({
           <feBlend in="rr" in2="gg" mode="screen" result="rg" />
           <feBlend in="rg" in2="bb" mode="screen" />
         </filter>
+        {/* Leva o violeta para o azul da marca; ciano, preto e branco quase não mudam. */}
+        <filter id="ag-blue" colorInterpolationFilters="sRGB">
+          <feColorMatrix type="matrix" values=".3 .35 0 0 0  .25 .85 0 0 0  0 0 1 0 0  0 0 0 1 0" />
+        </filter>
       </defs>
     </svg>
   );

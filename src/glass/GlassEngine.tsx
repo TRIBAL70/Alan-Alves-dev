@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import "./glass.css";
+import { AdaptiveEffects } from "./components/AdaptiveEffects";
 import { GlassDefs } from "./components/GlassDefs";
 import { QualitySwitcher } from "./components/QualitySwitcher";
 import { useQuality } from "./quality";
@@ -55,6 +56,7 @@ export function GlassEngine({ showSwitcher = true }: { showSwitcher?: boolean })
   return (
     <>
       <GlassDefs />
+      <AdaptiveEffects />
       {showSwitcher && <QualitySwitcher />}
     </>
   );
