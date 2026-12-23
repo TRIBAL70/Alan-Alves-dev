@@ -468,14 +468,6 @@ html[data-ag-theme="liquid"] .aan-border::after {
 html[data-ag-theme="liquid"] #projetos article.glass {
   background: linear-gradient(180deg, rgb(165 239 255 / 0.06), transparent 30%), rgb(3 7 17 / 0.86);
 }
-/* desfoque real por trás dos cartões só nos níveis altos (custo de GPU) */
-html[data-ag-theme="liquid"][data-ag-quality="ultra"] #projetos article.glass,
-html[data-ag-theme="liquid"][data-ag-quality="cinematic"] #projetos article.glass {
-  background: linear-gradient(180deg, rgb(165 239 255 / 0.06), transparent 30%), rgb(3 7 17 / 0.72);
-  -webkit-backdrop-filter: blur(14px) saturate(150%);
-  backdrop-filter: blur(14px) saturate(150%);
-}
-
 /* ======================= SPOTLIGHT ======================= */
 .ag-spot {
   --ag-sx: -999px;

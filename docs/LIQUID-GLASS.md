@@ -15,7 +15,7 @@ Branch: `feat/liquid-glass-experience` · Motor visual: **ALAN GLASS ENGINE** (`
 | SKY IA | Base holográfica com anéis e partículas orbitais, flutuação, painel em vidro escuro e **estados reais**: Aguardando interação → Conectando… → Disponível / Erro de conexão (offline ou 15 s sem carregar). |
 | Navegação | Revelação ao rolar (só abaixo da dobra), linhas de energia entre seções, spotlight nos cartões de vidro. |
 | Cristal 3D | Símbolo “A” modelado por SDF e renderizado por raymarching (refração, dispersão, brilho interno). Carregado sob demanda; versão estática para ECO/STANDARD. Experimental, exposto no Lab. |
-| Qualidade | ECO / STANDARD / ULTRA / CINEMATIC + AUTO. Escolha automática pelo aparelho, rebaixamento automático se o FPS cair, preferência salva no `localStorage` (`aa-glass-quality`). Aplicada antes da primeira pintura por script inline. |
+| Qualidade | ECO / STANDARD / ULTRA / CINEMATIC + AUTO. Abre em CINEMATIC (`DEFAULT_PREFERENCE` em `src/glass/quality.ts`); o visitante reduz pelo botão. No AUTO, o nível segue o aparelho e cai se o FPS cair. Preferência salva no `localStorage` (`aa-glass-quality`). Aplicada antes da primeira pintura por script inline. |
 | Effects Lab | `/effects-lab` — vitrine com controles de cor, neon, velocidade, refração, transparência, partículas, reflexos, profundidade, dispersão e qualidade; restaurar padrão; exportar/copiar JSON. |
 
 ### Sobre “escutando” e “respondendo” da SKY

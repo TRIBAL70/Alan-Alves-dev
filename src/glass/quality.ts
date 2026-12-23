@@ -2,6 +2,7 @@
  * ALAN GLASS ENGINE — controlador global de qualidade gráfica.
  *
  * Quatro níveis (ECO, STANDARD, ULTRA, CINEMATIC) + modo AUTO.
+ * - O site abre em CINEMATIC; o visitante reduz pelo botão de qualidade.
  * - AUTO escolhe um nível pelo dispositivo e rebaixa sozinho se o FPS medido cair.
  * - A escolha manual fica salva em localStorage.
  * - O nível ativo é exposto em <html data-ag-quality="..."> para o CSS.
@@ -90,15 +91,18 @@ export function profileFor(level: QualityLevel): QualityProfile {
 
 const STORAGE_KEY = "aa-glass-quality";
 
+/** Nível de quem ainda não escolheu nada no botão de qualidade. */
+export const DEFAULT_PREFERENCE: QualityLevel = "cinematic";
+
 function readStored(): QualityPreference {
   try {
     const v = window.localStorage.getItem(STORAGE_KEY);
     if (v === "auto" || (QUALITY_LEVELS as string[]).includes(v ?? ""))
       return v as QualityPreference;
   } catch {
-    /* storage bloqueado: segue no automático */
+    /* storage bloqueado: segue no padrão */
   }
-  return "auto";
+  return DEFAULT_PREFERENCE;
 }
 
 /**
@@ -106,7 +110,7 @@ function readStored(): QualityPreference {
  * pintura (sem flash de cores antigas e sem recálculo de estilo extra).
  * Mantenha a heurística igual a detectQuality().
  */
-export const GLASS_BOOT_SCRIPT = `(function(){try{var d=document.documentElement,mm=function(q){return window.matchMedia&&matchMedia(q).matches},n=navigator,r=mm('(prefers-reduced-motion: reduce)'),p=null;try{p=localStorage.getItem('${"aa-glass-quality"}')}catch(e){}var l;if(p&&p!=='auto'&&/^(eco|standard|ultra|cinematic)$/.test(p))l=p;else{var c=n.hardwareConcurrency||4,m=n.deviceMemory||4,s=n.connection&&n.connection.saveData;l=r||s||c<=2||m<=2?'eco':mm('(pointer: coarse)')?'standard':(c>=8&&m>=8?'ultra':'standard')}d.setAttribute('data-ag-theme','liquid');d.setAttribute('data-ag-quality',l);d.setAttribute('data-ag-motion',r?'reduced':'full');var b=n.userAgentData&&n.userAgentData.brands;d.setAttribute('data-ag-refract',b&&b.some(function(x){return/Chromium/i.test(x.brand)})?'on':'off')}catch(e){}})();`;
+export const GLASS_BOOT_SCRIPT = `(function(){try{var d=document.documentElement,mm=function(q){return window.matchMedia&&matchMedia(q).matches},n=navigator,r=mm('(prefers-reduced-motion: reduce)'),p=null;try{p=localStorage.getItem('${"aa-glass-quality"}')}catch(e){}var l;if(p!=='auto')l=/^(eco|standard|ultra|cinematic)$/.test(p||'')?p:'${DEFAULT_PREFERENCE}';else{var c=n.hardwareConcurrency||4,m=n.deviceMemory||4,s=n.connection&&n.connection.saveData;l=r||s||c<=2||m<=2?'eco':mm('(pointer: coarse)')?'standard':(c>=8&&m>=8?'ultra':'standard')}d.setAttribute('data-ag-theme','liquid');d.setAttribute('data-ag-quality',l);d.setAttribute('data-ag-motion',r?'reduced':'full');var b=n.userAgentData&&n.userAgentData.brands;d.setAttribute('data-ag-refract',b&&b.some(function(x){return/Chromium/i.test(x.brand)})?'on':'off')}catch(e){}})();`;
 
 export function hasWebGL(): boolean {
   try {
@@ -120,7 +124,7 @@ export function hasWebGL(): boolean {
   }
 }
 
-/** Escolha inicial conservadora (heurística barata): CINEMATIC nunca é automático. */
+/** Escolha do modo AUTO (heurística barata): CINEMATIC nunca é automático. */
 export function detectQuality(): QualityLevel {
   if (typeof window === "undefined") return "standard";
   const nav = navigator as Navigator & {
@@ -148,8 +152,8 @@ type State = {
 };
 
 let state: State = {
-  preference: "auto",
-  level: "standard",
+  preference: DEFAULT_PREFERENCE,
+  level: DEFAULT_PREFERENCE,
   detected: "standard",
   reducedMotion: false,
 };
@@ -220,8 +224,8 @@ export function getQualityState(): State {
 }
 
 const SERVER_STATE: State = {
-  preference: "auto",
-  level: "standard",
+  preference: DEFAULT_PREFERENCE,
+  level: DEFAULT_PREFERENCE,
   detected: "standard",
   reducedMotion: false,
 };
