@@ -1,5 +1,7 @@
 import { describe, expect, it, beforeEach } from "vitest";
 import {
+  DEFAULT_PREFERENCE,
+  GLASS_BOOT_SCRIPT,
   getQualityState,
   profileFor,
   QUALITY_LEVELS,
@@ -19,6 +21,20 @@ describe("ALAN GLASS ENGINE — qualidade", () => {
     expect(profileFor("eco").shader).toBe(false);
     expect(profileFor("eco").crystal3d).toBe(false);
     expect(profileFor("cinematic").maxDpr).toBeLessThanOrEqual(2);
+  });
+
+  it("abre em Cinematic e respeita a escolha salva pelo visitante", () => {
+    expect(DEFAULT_PREFERENCE).toBe("cinematic");
+    const boot = () => {
+      document.documentElement.removeAttribute("data-ag-quality");
+      window.eval(GLASS_BOOT_SCRIPT);
+      return document.documentElement.getAttribute("data-ag-quality");
+    };
+    expect(boot()).toBe("cinematic");
+    window.localStorage.setItem("aa-glass-quality", "eco");
+    expect(boot()).toBe("eco");
+    window.localStorage.setItem("aa-glass-quality", "auto");
+    expect(boot()).not.toBe("cinematic");
   });
 
   it("salva a preferência manual e não rebaixa quando ela é manual", () => {

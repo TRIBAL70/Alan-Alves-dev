@@ -101,7 +101,7 @@ function LivingPortal() {
       ready = true; refresh();
     };
     // A textura só é pedida quando a seção se aproxima, para não disputar a rede com o cabeçalho.
-    const observer = new IntersectionObserver(([entry]) => { visible = entry?.isIntersecting ?? false; if (visible && !image.src) image.src = '/assets/portal-sobre.webp'; refresh(); });
+    const observer = new IntersectionObserver(([entry]) => { visible = entry?.isIntersecting ?? false; if (visible && !image.src) image.src = window.matchMedia('(max-width: 767px)').matches ? '/assets/portal-sobre-800.avif' : '/assets/portal-sobre.webp'; refresh(); });
     observer.observe(canvas);
     document.addEventListener('visibilitychange', refresh); motion.addEventListener('change', refresh);
     return () => {
@@ -112,7 +112,7 @@ function LivingPortal() {
   }, []);
   return <div className="living-portal relative overflow-hidden rounded-3xl neon-border shadow-glow-purple">
     <style>{`@media (prefers-reduced-motion: reduce) { .living-portal > svg { display: none; } }`}</style>
-    <img src="/assets/portal-sobre.webp" fetchPriority="low" alt="Homem de sobretudo diante de um portal holográfico azul" loading="lazy" width={1280} height={832} className="h-full w-full object-cover" />
+    <picture className="contents"><source media="(max-width: 767px)" type="image/avif" srcSet="/assets/portal-sobre-800.avif" /><img src="/assets/portal-sobre.webp" fetchPriority="low" alt="Homem de sobretudo diante de um portal holográfico azul" loading="lazy" width={1280} height={832} className="h-full w-full object-cover" /></picture>
     <svg viewBox="0 0 1280 832" aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',pointerEvents:'none'}}>
       <defs>
         <clipPath id="portal-coat"><path d="M609 480 Q640 466 666 486 L675 613 Q649 620 638 607 L597 612 L583 608 Q604 565 609 480Z" /></clipPath>
@@ -124,10 +124,10 @@ function LivingPortal() {
       </defs>
       <g mask="url(#portal-front)" fill="none" strokeLinecap="round">
         <circle cx="640" cy="400" r="236" stroke="#50dcff" strokeWidth="3" strokeDasharray="95 280 36 1072" opacity=".85"><animateTransform attributeName="transform" type="rotate" from="0 640 400" to="360 640 400" dur="14s" repeatCount="indefinite"/></circle>
-        <circle cx="640" cy="400" r="215" stroke="#ba72ff" strokeWidth="2" strokeDasharray="60 210 110 971" opacity=".75"><animateTransform attributeName="transform" type="rotate" from="360 640 400" to="0 640 400" dur="19s" repeatCount="indefinite"/></circle>
+        <circle cx="640" cy="400" r="215" stroke="#2ea6ff" strokeWidth="2" strokeDasharray="60 210 110 971" opacity=".75"><animateTransform attributeName="transform" type="rotate" from="360 640 400" to="0 640 400" dur="19s" repeatCount="indefinite"/></circle>
         <circle cx="640" cy="400" r="229" stroke="#65dcff" strokeWidth="9" opacity=".08"><animate attributeName="opacity" values=".04;.24;.04" dur="3s" repeatCount="indefinite"/></circle>
       </g>
-      <g clipPath="url(#portal-coat)"><image href="/assets/portal-CiDKRc_M.jpg" width="1280" height="832" filter="url(#portal-wind)"/></g>
+      <g clipPath="url(#portal-coat)"><image href="/assets/portal-sobre-800.avif" width="1280" height="832" filter="url(#portal-wind)"/></g>
     </svg>
     <canvas ref={canvasRef} width={1280} height={832} aria-hidden="true" style={{position:'absolute',inset:0,width:'100%',height:'100%',opacity:0,pointerEvents:'none'}} />
   </div>;

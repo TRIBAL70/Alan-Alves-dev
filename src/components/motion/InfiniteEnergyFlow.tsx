@@ -1,6 +1,14 @@
 import { useEffect, useRef } from "react";
 import { useQuality } from "@/glass/quality";
-import { lengthAtY, roundedPath, simplify, type Point } from "./flow-path";
+import {
+  lengthAtY,
+  pointAt,
+  roundedPath,
+  samplePath,
+  simplify,
+  type Point,
+  type Sample,
+} from "./flow-path";
 import "./energy-flow.css";
 
 /** Lado da página por onde a corrente desce em cada seção. */
@@ -49,9 +57,12 @@ export function InfiniteEnergyFlow() {
     const [rail, halo, core] = Array.from(svg.querySelectorAll("path")) as SVGPathElement[];
     const nodes = svg.querySelector("g")!;
     const head = box.querySelector<HTMLElement>(".ief-head")!;
-    if (!rail || !halo || !core || typeof core.getTotalLength !== "function") return;
+    if (!rail || !halo || !core) return;
 
-    let samples: Array<{ len: number; y: number; x: number }> = [];
+    let samples: Sample[] = [];
+    /** Igual a `samples`, com altura que nunca diminui, para a busca por altura. */
+    let heights: Sample[] = [];
+    let built = "";
     let total = 0;
     let current = 0;
     let raf = 0;
@@ -107,28 +118,29 @@ export function InfiniteEnergyFlow() {
           }
         }
       }
-      const d = roundedPath(simplify(points), desktop ? 26 : 12);
+      const route = simplify(points);
+      const radius = desktop ? 26 : 12;
+      const d = roundedPath(route, radius);
+      if (d === built) return;
+      built = d;
       svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
       svg.setAttribute("width", String(width));
       svg.setAttribute("height", String(height));
-      for (const p of [rail, halo, core]) p.setAttribute("d", d);
-      total = core.getTotalLength();
-      samples = [];
+      samples = samplePath(route, radius);
+      total = samples[samples.length - 1]!.len;
       let peak = 0;
-      for (let len = 0; len <= total; len += 14) {
-        const p = core.getPointAtLength(len);
-        peak = Math.max(peak, p.y); // garante a busca monotônica nas curvas
-        samples.push({ len, y: peak, x: p.x });
+      heights = samples.map((p) => ({ ...p, y: (peak = Math.max(peak, p.y)) }));
+      for (const p of [rail, halo, core]) {
+        p.setAttribute("d", d);
+        p.setAttribute("pathLength", String(total));
       }
-      const end = core.getPointAtLength(total);
-      samples.push({ len: total, y: Math.max(peak, end.y), x: end.x });
 
       lit.forEach((t) => t.el.classList.remove("is-energized"));
       lit = Array.from(main.querySelectorAll<HTMLElement>(TARGETS), (el) => {
         const r = boxOf(el, main);
         const y = r.y + Math.min(r.h * 0.4, 120);
         const cx = r.x + 28;
-        let len = lengthAtY(samples, y);
+        let len = lengthAtY(heights, y);
         if (el.matches(".pf-step")) {
           const row = samples.filter((s) => Math.abs(s.y - (r.y + 28)) < 24);
           const hit = row.find((s) => Math.abs(s.x - cx) < 16);
@@ -157,14 +169,14 @@ export function InfiniteEnergyFlow() {
       const doc = document.documentElement;
       const atEnd = window.innerHeight + window.scrollY >= doc.scrollHeight - 8;
       const line = window.innerHeight * 0.62 - main.getBoundingClientRect().top;
-      return atEnd ? total : lengthAtY(samples, line);
+      return atEnd ? total : lengthAtY(heights, line);
     };
     const paint = () => {
       for (const p of [halo, core]) {
         p.style.strokeDasharray = `${total} ${total}`;
         p.style.strokeDashoffset = String(total - current);
       }
-      const p = core.getPointAtLength(current);
+      const p = pointAt(samples, current);
       head.style.transform = `translate3d(${p.x}px, ${p.y}px, 0)`;
       head.style.opacity = still || current < 4 ? "0" : "1";
       for (const t of lit) {
@@ -192,12 +204,17 @@ export function InfiniteEnergyFlow() {
       window.clearTimeout(timer);
       timer = window.setTimeout(build, 120);
     };
-    build();
+    // Decorativo: espera a primeira pintura e um momento livre.
+    const idle = window.requestIdleCallback
+      ? window.requestIdleCallback(build, { timeout: 1500 })
+      : window.setTimeout(build, 200);
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(rebuild) : null;
     ro?.observe(main);
     if (!still) window.addEventListener("scroll", queue, { passive: true });
     document.addEventListener("visibilitychange", queue);
     return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
       window.clearTimeout(timer);
       cancelAnimationFrame(raf);
       ro?.disconnect();

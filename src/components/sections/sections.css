@@ -215,7 +215,7 @@ main.overflow-x-hidden {
   background: #081525;
 }
 /* Leva o violeta das artes antigas para o azul da marca sem alterar os arquivos. */
-.living-portal > img,
+.living-portal img,
 #contato img[src*="globe"],
 footer img {
   filter: url("#ag-blue");

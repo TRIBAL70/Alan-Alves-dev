@@ -15,7 +15,26 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "Alan Alves — Desenvolvimento Web, IA e Automações" },
       { property: "og:description", content: "Eu projeto. Eu desenvolvo. Eu automatizo. Fale comigo e crie seu projeto." },
     ],
-    links: [{ rel: "stylesheet", href: "/assets/portfolio-neon.css" }],
+    links: [
+      // A arte do cabeçalho é o maior elemento da tela: pede antes dos scripts.
+      {
+        rel: "preload",
+        as: "image",
+        type: "image/avif",
+        href: "/assets/alan-digital-portal-m.avif",
+        media: "(max-width: 1023px)",
+        fetchPriority: "high",
+      },
+      {
+        rel: "preload",
+        as: "image",
+        type: "image/avif",
+        href: "/assets/alan-digital-portal.avif",
+        media: "(min-width: 1024px)",
+        fetchPriority: "high",
+      },
+      { rel: "stylesheet", href: "/assets/portfolio-neon.css" },
+    ],
   }),
   component: Index,
 });
