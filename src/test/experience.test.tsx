@@ -2,7 +2,13 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ICONS } from "@/components/icons/glyphs";
 import { NeonGlassIcon, NeonGlassIconButton } from "@/components/icons/NeonGlassIcon";
-import { lengthAtY, roundedPath, simplify } from "@/components/motion/flow-path";
+import {
+  lengthAtY,
+  pointAt,
+  roundedPath,
+  samplePath,
+  simplify,
+} from "@/components/motion/flow-path";
 import { PortfolioExperience } from "@/components/portfolio/PortfolioExperience";
 import { PROJECTS } from "@/components/portfolio/projects";
 import { ProcessFlow } from "@/components/sections/ProcessFlow";
@@ -138,6 +144,24 @@ describe("Infinite Energy Flow", () => {
     ]);
     expect(pts).toHaveLength(3);
     expect(roundedPath(pts, 10)).toBe("M0.0 0.0L0.0 90.0Q0.0 100.0 10.0 100.0L80.0 100.0");
+  });
+
+  it("mede e localiza pontos no caminho sem consultar o navegador", () => {
+    const samples = samplePath(
+      [
+        { x: 0, y: 0 },
+        { x: 0, y: 100 },
+        { x: 80, y: 100 },
+      ],
+      10,
+    );
+    const total = samples[samples.length - 1]!.len;
+    // 90 + 70 px de retas, mais a curva (entre a corda, 14,1, e o canto reto, 20).
+    expect(total).toBeGreaterThan(174.1);
+    expect(total).toBeLessThan(180);
+    expect(pointAt(samples, 0)).toEqual({ x: 0, y: 0 });
+    expect(pointAt(samples, 45).y).toBeCloseTo(45);
+    expect(pointAt(samples, total)).toEqual({ x: 80, y: 100 });
   });
 
   it("converte a altura da tela em comprimento percorrido nos dois sentidos", () => {
