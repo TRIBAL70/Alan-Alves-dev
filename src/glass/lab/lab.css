@@ -283,3 +283,74 @@
   color: #021028;
   text-shadow: 0 1px 0 rgb(255 255 255 / 0.35);
 }
+
+/* ---------- Catálogo de efeitos ---------- */
+.ag-cat-stage {
+  display: grid;
+  place-items: center;
+}
+.ag-cat-icons,
+.ag-cat-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  padding: 28px;
+}
+.ag-cat-portal {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1672/941;
+}
+.ag-cat-portal :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ag-cat-portal canvas {
+  mix-blend-mode: screen;
+}
+.ag-cat-glass {
+  display: grid;
+  place-items: center;
+  min-width: 180px;
+  min-height: 100px;
+  padding: 18px;
+  border-radius: 20px;
+}
+.ag-cat-doc {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  font-size: 13px;
+  color: #dce8f5;
+}
+.ag-cat-doc label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px;
+}
+.ag-cat-doc input {
+  grid-column: 1/-1;
+}
+.ag-cat-doc dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  margin: 0;
+}
+.ag-cat-doc dt {
+  color: #00bfff;
+}
+.ag-cat-doc dd {
+  margin: 0;
+}
+.ag-cat-doc pre {
+  margin: 0;
+  padding: 10px 12px;
+  overflow-x: auto;
+  border-radius: 10px;
+  background: #03060d;
+}

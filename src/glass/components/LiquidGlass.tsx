@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties, type ElementType, type ReactNode } from "react";
 import { bindSpecular } from "../interactions";
 
-export type GlassVariant = "crystal" | "frosted" | "dark";
+export type GlassVariant = "crystal" | "frosted" | "dark" | "metallic" | "holographic";
 
 export interface LiquidGlassProps {
   as?: ElementType;
@@ -22,7 +22,7 @@ export interface LiquidGlassProps {
   [key: string]: unknown;
 }
 
-/** Material de vidro líquido com três variantes: crystal, frosted e dark. */
+/** Material de vidro líquido em cinco variantes. */
 export function LiquidGlass({
   as: Tag = "div",
   variant = "dark",
@@ -65,4 +65,11 @@ export const FrostedGlass = (p: Omit<LiquidGlassProps, "variant">) => (
 );
 export const DarkLiquidGlass = (p: Omit<LiquidGlassProps, "variant">) => (
   <LiquidGlass {...p} variant="dark" />
+);
+export const MetallicGlass = (p: Omit<LiquidGlassProps, "variant">) => (
+  <LiquidGlass {...p} variant="metallic" />
+);
+/** Painel holográfico: grade de leitura e borda ciano. */
+export const HolographicPanel = (p: Omit<LiquidGlassProps, "variant">) => (
+  <LiquidGlass {...p} variant="holographic" />
 );

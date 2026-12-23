@@ -1,0 +1,28 @@
+.sp-track {
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 0;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  pointer-events: none;
+}
+.sp-bar {
+  display: block;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  background: linear-gradient(90deg, #007bff, #00bfff 60%, #a5e8ff);
+}
+@supports (animation-timeline: scroll()) {
+  .sp-bar {
+    animation: sp-grow linear both;
+    animation-timeline: scroll(root block);
+  }
+  @keyframes sp-grow {
+    to {
+      transform: scaleX(1);
+    }
+  }
+}

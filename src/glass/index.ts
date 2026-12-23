@@ -12,9 +12,26 @@ export {
   RefractiveGlass,
   FrostedGlass,
   DarkLiquidGlass,
+  MetallicGlass,
+  HolographicPanel,
   type GlassVariant,
 } from "./components/LiquidGlass";
 export { LiquidMetalButton } from "./components/LiquidMetalButton";
+export {
+  PremiumButton,
+  MagneticLiquidButton,
+  NeonGlassButton,
+  ElectricBorderButton,
+  MetallicCTA,
+  WhatsAppButton,
+  type PremiumVariant,
+} from "./components/PremiumButton";
+export { AdaptiveEffects } from "./components/AdaptiveEffects";
+export { NeonGlassIcon, NeonGlassIconButton } from "@/components/icons/NeonGlassIcon";
+export { ParticleField } from "@/components/effects/ParticleField";
+export { InfiniteEnergyFlow } from "@/components/motion/InfiniteEnergyFlow";
+export { ScrollProgress } from "@/components/motion/ScrollProgress";
+export { quantumTransition } from "@/components/motion/quantum-transition";
 export {
   HolographicCard,
   NeonBorder,

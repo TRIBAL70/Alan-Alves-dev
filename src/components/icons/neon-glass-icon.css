@@ -1,0 +1,142 @@
+/* ALAN NEON GLASS ICONS: vidro escuro, borda de luz, reflexo interno e projeção no chão. */
+.ngi {
+  --ngi-light: 0 229 255;
+  --ngi-deep: 0 98 214;
+  --ngi-on: 0;
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  width: var(--ngi-size);
+  height: var(--ngi-size);
+  isolation: isolate;
+}
+.ngi[data-tone="blue"] {
+  --ngi-light: 46 158 255;
+  --ngi-deep: 0 72 200;
+}
+.ngi[data-tone="ice"] {
+  --ngi-light: 165 232 255;
+  --ngi-deep: 24 104 190;
+}
+.ngi[data-tone="green"] {
+  --ngi-light: 52 245 160;
+  --ngi-deep: 0 128 96;
+}
+.ngi[data-tone="amber"] {
+  --ngi-light: 255 205 120;
+  --ngi-deep: 150 92 10;
+}
+.ngi[data-tone="magenta"] {
+  --ngi-light: 255 130 190;
+  --ngi-deep: 158 30 110;
+}
+/* projeção holográfica inferior */
+.ngi::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 4%;
+  right: 4%;
+  bottom: -20%;
+  height: 36%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(var(--ngi-light) / 0.62), transparent);
+  opacity: calc((0.42 + var(--ngi-on) * 0.5) * var(--ngi-power, 1));
+  transform: scaleX(calc(0.86 + var(--ngi-on) * 0.3));
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+.ngi-body {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 29%;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 62% at 50% 112%, rgb(var(--ngi-light) / 0.42), transparent 72%),
+    linear-gradient(155deg, rgb(var(--ngi-deep) / 0.5), rgb(8 21 37 / 0.92) 46%, #03060d 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(244 248 255 / 0.5),
+    inset 0 0 0 1px rgb(var(--ngi-light) / calc(0.42 + var(--ngi-on) * 0.4)),
+    inset 0 -8px 14px -8px rgb(var(--ngi-light) / 0.6),
+    0 6px 16px -6px rgb(0 0 0 / 0.9),
+    0 0 calc(10px + var(--ngi-on) * 14px)
+      rgb(var(--ngi-light) / calc((0.16 + var(--ngi-on) * 0.32) * var(--ngi-power, 1)));
+  transition:
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 0.35s;
+}
+/* lâmina de reflexo curva no topo */
+.ngi-body::before {
+  content: "";
+  position: absolute;
+  inset: 3% 5% auto;
+  height: 46%;
+  border-radius: 26% 26% 60% 60% / 34% 34% 42% 42%;
+  background: linear-gradient(180deg, rgb(244 248 255 / 0.34), rgb(165 232 255 / 0.03) 88%);
+}
+/* brilho diagonal que cruza o cristal na interação */
+.ngi-body::after {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% 0;
+  width: 46%;
+  background: linear-gradient(90deg, transparent, rgb(244 248 255 / 0.5), transparent);
+  transform: translateX(-170%) skewX(-18deg);
+}
+.ngi-glyph {
+  position: relative;
+  z-index: 1;
+  width: 48%;
+  height: 48%;
+  color: #f4f8ff;
+  filter: drop-shadow(0 0 4px rgb(var(--ngi-light) / 0.95));
+}
+.ngi[data-active],
+:is(a, button, .group):is(:hover, :focus-visible) .ngi,
+.is-energized .ngi {
+  --ngi-on: 1;
+}
+:is(a, button, .group):hover .ngi-body {
+  transform: translateY(-2px) scale(1.05);
+}
+:is(a, button, .group):hover .ngi-body::after {
+  transform: translateX(330%) skewX(-18deg);
+  transition: transform 0.75s ease-out;
+}
+:is(a, button):active .ngi-body {
+  transform: scale(0.93);
+  transition-duration: 0.08s;
+}
+.ngi-button {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.ngi-button:focus-visible {
+  outline: 2px solid #a5e8ff;
+  outline-offset: 4px;
+  border-radius: 16px;
+}
+.ngi-button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ngi *,
+  .ngi *::after,
+  .ngi::after {
+    transition: none !important;
+    transform: none !important;
+  }
+  .ngi-body::after {
+    display: none;
+  }
+}
